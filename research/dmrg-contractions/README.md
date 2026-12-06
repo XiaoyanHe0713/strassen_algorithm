@@ -2,7 +2,7 @@
 
 This project tests a practical choice in a quantum eigensolver. At each bond, the same four environment and operator tensors act on a sequence of changing Lanczos vectors. We measure whether allowing a fast matrix multiplication inside a contraction changes the best order, the best use of cached tensors, or the time to a target ground-state energy.
 
-[Read the research report](paper/paper.pdf) · [Solver and trace provenance](SOLVER.md) · [Search and replay](REPLAY.md) · [Native kernels](native/) · [Raw results](results/)
+[Read the research report](paper/paper.pdf) · [Solver and trace provenance](SOLVER.md) · [Search and replay](REPLAY.md) · [Native kernels](native/) · [Raw results](results/) · [Advisor reviews](REVIEW.md)
 
 ## Results
 
