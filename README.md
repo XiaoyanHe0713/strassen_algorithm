@@ -13,3 +13,5 @@ For the positive result, start with the scalar paper. Its choice of coordinates 
 Two earlier studies developed the recursion, cost and order comparisons. Their [historical releases](research/history/) include the reports, code and recorded experiments. The scalar paper revisits the early order comparisons using diagonal scaling as a baseline.
 
 The [block reproduction guide](research/block-obstructions/README.md) maps individual results to scripts and saved data. A short starting point from the repository root is `python research/block-obstructions/code/review_checks.py`. It runs with the Python standard library and checks the 50-bit example, structural zeros and multiplication counts for unbalanced splits.
+
+The [publication review](research/RELEASE-REVIEW.md) records the three advisor verdicts, the reviewed commit and the experiments reproduced for this release.
