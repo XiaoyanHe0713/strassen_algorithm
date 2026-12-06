@@ -1,0 +1,9 @@
+We ran the unchanged replay notebook on an NVIDIA L4. The seeds and methods
+match the T4 run. Each device regenerated the factors locally, so inputs
+are matched by construction and seed, without a bitwise cross-device
+identity check. The L4 reproduced the size-dependent ranking. At 1024
+the two-sided method took 18.57\,ms, versus 22.81\,ms for the fastest
+simple checked retry and 26.96\,ms for the fastest qualifying fixed
+placement. At 512 the fixed placement again won. The largest observed
+two-sided error on the L4 was $4.07\times10^{-5}$. The two FP64 reference
+trees agreed to within $7.49\times10^{-11}$ throughout the L4 panel.

@@ -1,9 +1,10 @@
 # Strassen multiplication, numerical accuracy and tensor contractions
 
-This repository follows Xiaoyan He's 2023 undergraduate study of fast matrix multiplication. Two graduate projects study componentwise accuracy after scaling. A third embeds Strassen in a quantum eigensolver and measures the time to reach a target energy.
+This repository follows Xiaoyan He's 2023 undergraduate study of fast matrix multiplication. Two graduate projects study componentwise accuracy after scaling. A third embeds Strassen in a quantum eigensolver. A fourth asks where a GPU should spend double precision when multiplying a chain of dense matrices.
 
 | Start here | Research question | Materials |
 | --- | --- | --- |
+| **Where should double precision go in a dense matrix chain?** | Can an accuracy check choose which products to promote on each input, and can a different FP32 parenthesization do as well? | [Paper](research/dense-chain-products/paper/paper.pdf) · [Code, GPU notebooks and evidence](research/dense-chain-products/) |
 | **Does Strassen improve two-site DMRG?** | Can faster matrix products change the contraction tree or the time to reach a target energy in a quantum solver? | [Paper](research/dmrg-contractions/paper/paper.pdf) · [Code and results](research/dmrg-contractions/) · [Frozen spin-chain traces](research/dmrg-contractions/traces/) |
 | **Limits of diagonal scaling in block Strassen multiplication** | Can one permutation and scaling protect every entry of a block product? | [Paper](research/block-obstructions/paper/paper.pdf) · [LaTeX](research/block-obstructions/paper/paper.tex) · [Code and data](research/block-obstructions/) · [Independent checks](research/block-obstructions/verification/) |
 | **When scaling can save Strassen’s seven products** | How far can permutation and diagonal scaling protect one scalar-leaf step? | [Paper](research/scalar-scaling/paper.pdf) · [Code, data and reproduction guide](research/scalar-scaling/) |

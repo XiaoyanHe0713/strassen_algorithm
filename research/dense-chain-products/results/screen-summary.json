@@ -1,0 +1,870 @@
+{
+  "dev": {
+    "512": {
+      "0.01": {
+        "all64": {
+          "sum_median_ms": 38.73965500002896,
+          "failed_cases": 0,
+          "max_error": 2.5307609087307632e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 1.7048349999981838,
+          "failed_cases": 1,
+          "max_error": 0.022312576566625174
+        },
+        "batched32": {
+          "sum_median_ms": 1.6782860000148503,
+          "failed_cases": 1,
+          "max_error": 0.022312576566625174
+        },
+        "center32": {
+          "sum_median_ms": 1.6814609999755703,
+          "failed_cases": 0,
+          "max_error": 0.003970710269900612
+        },
+        "core64": {
+          "sum_median_ms": 17.59271200000967,
+          "failed_cases": 0,
+          "max_error": 0.0002576431284661687
+        },
+        "half_batched": {
+          "sum_median_ms": 0.7873920000065482,
+          "failed_cases": 2,
+          "max_error": 13.631652944864157
+        },
+        "half_corrected": {
+          "sum_median_ms": 4.095574999951168,
+          "failed_cases": 1,
+          "max_error": 0.019090775803098037
+        },
+        "left32": {
+          "sum_median_ms": 1.737162000040371,
+          "failed_cases": 1,
+          "max_error": 0.013292686111227922
+        },
+        "limbs@0.01": {
+          "sum_median_ms": 27.877250999949865,
+          "failed_cases": 0,
+          "max_error": 0.00012309846061883583
+        },
+        "mix1": {
+          "sum_median_ms": 7.073613000045498,
+          "failed_cases": 0,
+          "max_error": 0.0006359435389953677
+        },
+        "mix5": {
+          "sum_median_ms": 28.193098999963695,
+          "failed_cases": 0,
+          "max_error": 1.2555987857077876e-05
+        },
+        "outside64": {
+          "sum_median_ms": 22.98187200005941,
+          "failed_cases": 0,
+          "max_error": 0.003970642224223839
+        },
+        "progressive@0.01": {
+          "sum_median_ms": 9.751848000007612,
+          "failed_cases": 0,
+          "max_error": 0.003970710269900612
+        },
+        "root64": {
+          "sum_median_ms": 7.048828000051799,
+          "failed_cases": 1,
+          "max_error": 0.020944736626983602
+        },
+        "shell@0.01": {
+          "sum_median_ms": 13.617587999931402,
+          "failed_cases": 0,
+          "max_error": 0.00012309846061883583
+        },
+        "simple@0.01": {
+          "sum_median_ms": 18.65732799996067,
+          "failed_cases": 0,
+          "max_error": 0.00012309846061883583
+        },
+        "simple_center@0.01": {
+          "sum_median_ms": 9.142148000023553,
+          "failed_cases": 0,
+          "max_error": 0.003970710269900612
+        },
+        "split3": {
+          "sum_median_ms": 25.319005000028483,
+          "failed_cases": 1,
+          "max_error": 0.7586986814147553
+        },
+        "split4": {
+          "sum_median_ms": 35.685541999896486,
+          "failed_cases": 0,
+          "max_error": 0.007214800572784339
+        },
+        "tensor@0.01": {
+          "sum_median_ms": 10.346329000014975,
+          "failed_cases": 0,
+          "max_error": 0.004728606445239734
+        },
+        "two_stage@0.01": {
+          "sum_median_ms": 9.759730999974181,
+          "failed_cases": 0,
+          "max_error": 0.003970710269900612
+        }
+      },
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 38.73965500002896,
+          "failed_cases": 0,
+          "max_error": 2.5307609087307632e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 1.7048349999981838,
+          "failed_cases": 2,
+          "max_error": 0.022312576566625174
+        },
+        "batched32": {
+          "sum_median_ms": 1.6782860000148503,
+          "failed_cases": 2,
+          "max_error": 0.022312576566625174
+        },
+        "center32": {
+          "sum_median_ms": 1.6814609999755703,
+          "failed_cases": 2,
+          "max_error": 0.003970710269900612
+        },
+        "core64": {
+          "sum_median_ms": 17.59271200000967,
+          "failed_cases": 1,
+          "max_error": 0.0002576431284661687
+        },
+        "half_batched": {
+          "sum_median_ms": 0.7873920000065482,
+          "failed_cases": 4,
+          "max_error": 13.631652944864157
+        },
+        "half_corrected": {
+          "sum_median_ms": 4.095574999951168,
+          "failed_cases": 1,
+          "max_error": 0.019090775803098037
+        },
+        "left32": {
+          "sum_median_ms": 1.737162000040371,
+          "failed_cases": 1,
+          "max_error": 0.013292686111227922
+        },
+        "limbs@0.0001": {
+          "sum_median_ms": 46.75186799994435,
+          "failed_cases": 0,
+          "max_error": 3.867034120615029e-06
+        },
+        "mix1": {
+          "sum_median_ms": 7.073613000045498,
+          "failed_cases": 2,
+          "max_error": 0.0006359435389953677
+        },
+        "mix5": {
+          "sum_median_ms": 28.193098999963695,
+          "failed_cases": 0,
+          "max_error": 1.2555987857077876e-05
+        },
+        "outside64": {
+          "sum_median_ms": 22.98187200005941,
+          "failed_cases": 1,
+          "max_error": 0.003970642224223839
+        },
+        "progressive@0.0001": {
+          "sum_median_ms": 23.420319000024392,
+          "failed_cases": 0,
+          "max_error": 4.022273515065217e-05
+        },
+        "root64": {
+          "sum_median_ms": 7.048828000051799,
+          "failed_cases": 2,
+          "max_error": 0.020944736626983602
+        },
+        "shell@0.0001": {
+          "sum_median_ms": 27.92810699997972,
+          "failed_cases": 0,
+          "max_error": 4.022273515065217e-05
+        },
+        "simple@0.0001": {
+          "sum_median_ms": 28.32545899991601,
+          "failed_cases": 0,
+          "max_error": 3.867034120615029e-06
+        },
+        "simple_center@0.0001": {
+          "sum_median_ms": 28.470708999975614,
+          "failed_cases": 0,
+          "max_error": 2.240764524031853e-05
+        },
+        "split3": {
+          "sum_median_ms": 25.319005000028483,
+          "failed_cases": 3,
+          "max_error": 0.7586986814147553
+        },
+        "split4": {
+          "sum_median_ms": 35.685541999896486,
+          "failed_cases": 1,
+          "max_error": 0.007214800572784339
+        },
+        "tensor@0.0001": {
+          "sum_median_ms": 29.878436999979385,
+          "failed_cases": 0,
+          "max_error": 4.022273515065217e-05
+        },
+        "two_stage@0.0001": {
+          "sum_median_ms": 29.635020999990047,
+          "failed_cases": 0,
+          "max_error": 3.867034120615029e-06
+        }
+      }
+    },
+    "1024": {
+      "0.01": {
+        "all64": {
+          "sum_median_ms": 305.22119900007283,
+          "failed_cases": 0,
+          "max_error": 2.5369013022083957e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 10.310727000046427,
+          "failed_cases": 1,
+          "max_error": 0.013745615159125023
+        },
+        "batched32": {
+          "sum_median_ms": 9.679437000045255,
+          "failed_cases": 1,
+          "max_error": 0.030676345969420406
+        },
+        "center32": {
+          "sum_median_ms": 9.890246999987085,
+          "failed_cases": 0,
+          "max_error": 0.003983539915803701
+        },
+        "core64": {
+          "sum_median_ms": 137.6602849999813,
+          "failed_cases": 0,
+          "max_error": 0.000166749406342906
+        },
+        "half_batched": {
+          "sum_median_ms": 3.33274799999117,
+          "failed_cases": 2,
+          "max_error": 13.579564669432301
+        },
+        "half_corrected": {
+          "sum_median_ms": 19.040627999913795,
+          "failed_cases": 1,
+          "max_error": 0.036138025902849376
+        },
+        "left32": {
+          "sum_median_ms": 10.262377000003653,
+          "failed_cases": 0,
+          "max_error": 0.008561898757648546
+        },
+        "limbs@0.01": {
+          "sum_median_ms": 76.66338299998188,
+          "failed_cases": 0,
+          "max_error": 0.003642158287190658
+        },
+        "mix1": {
+          "sum_median_ms": 52.86674899997479,
+          "failed_cases": 0,
+          "max_error": 0.0004568030650017049
+        },
+        "mix5": {
+          "sum_median_ms": 227.83251799995696,
+          "failed_cases": 0,
+          "max_error": 1.2754561990554042e-05
+        },
+        "outside64": {
+          "sum_median_ms": 180.1252320000799,
+          "failed_cases": 0,
+          "max_error": 0.003983485363221652
+        },
+        "progressive@0.01": {
+          "sum_median_ms": 42.298667000068235,
+          "failed_cases": 0,
+          "max_error": 0.003983539915803701
+        },
+        "root64": {
+          "sum_median_ms": 54.01915499987808,
+          "failed_cases": 1,
+          "max_error": 0.02964406230354018
+        },
+        "shell@0.01": {
+          "sum_median_ms": 71.80655900003785,
+          "failed_cases": 0,
+          "max_error": 0.000173292079794951
+        },
+        "simple@0.01": {
+          "sum_median_ms": 114.01412100002517,
+          "failed_cases": 0,
+          "max_error": 0.000173292079794951
+        },
+        "simple_center@0.01": {
+          "sum_median_ms": 38.516700000059245,
+          "failed_cases": 0,
+          "max_error": 0.003983539915803701
+        },
+        "split3": {
+          "sum_median_ms": 104.8398910000401,
+          "failed_cases": 1,
+          "max_error": 0.38664341323564255
+        },
+        "split4": {
+          "sum_median_ms": 148.4804899999972,
+          "failed_cases": 0,
+          "max_error": 0.003642158287190658
+        },
+        "tensor@0.01": {
+          "sum_median_ms": 41.88059299997349,
+          "failed_cases": 0,
+          "max_error": 0.003983539915803701
+        },
+        "two_stage@0.01": {
+          "sum_median_ms": 41.49638699999514,
+          "failed_cases": 0,
+          "max_error": 0.003983539915803701
+        }
+      },
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 305.22119900007283,
+          "failed_cases": 0,
+          "max_error": 2.5369013022083957e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 10.310727000046427,
+          "failed_cases": 2,
+          "max_error": 0.013745615159125023
+        },
+        "batched32": {
+          "sum_median_ms": 9.679437000045255,
+          "failed_cases": 2,
+          "max_error": 0.030676345969420406
+        },
+        "center32": {
+          "sum_median_ms": 9.890246999987085,
+          "failed_cases": 2,
+          "max_error": 0.003983539915803701
+        },
+        "core64": {
+          "sum_median_ms": 137.6602849999813,
+          "failed_cases": 1,
+          "max_error": 0.000166749406342906
+        },
+        "half_batched": {
+          "sum_median_ms": 3.33274799999117,
+          "failed_cases": 4,
+          "max_error": 13.579564669432301
+        },
+        "half_corrected": {
+          "sum_median_ms": 19.040627999913795,
+          "failed_cases": 2,
+          "max_error": 0.036138025902849376
+        },
+        "left32": {
+          "sum_median_ms": 10.262377000003653,
+          "failed_cases": 1,
+          "max_error": 0.008561898757648546
+        },
+        "limbs@0.0001": {
+          "sum_median_ms": 192.72321400001147,
+          "failed_cases": 0,
+          "max_error": 4.422026191328088e-05
+        },
+        "mix1": {
+          "sum_median_ms": 52.86674899997479,
+          "failed_cases": 2,
+          "max_error": 0.0004568030650017049
+        },
+        "mix5": {
+          "sum_median_ms": 227.83251799995696,
+          "failed_cases": 0,
+          "max_error": 1.2754561990554042e-05
+        },
+        "outside64": {
+          "sum_median_ms": 180.1252320000799,
+          "failed_cases": 1,
+          "max_error": 0.003983485363221652
+        },
+        "progressive@0.0001": {
+          "sum_median_ms": 142.86211699999285,
+          "failed_cases": 0,
+          "max_error": 2.8708344598381175e-05
+        },
+        "root64": {
+          "sum_median_ms": 54.01915499987808,
+          "failed_cases": 2,
+          "max_error": 0.02964406230354018
+        },
+        "shell@0.0001": {
+          "sum_median_ms": 184.3676720000076,
+          "failed_cases": 0,
+          "max_error": 2.8708344598381175e-05
+        },
+        "simple@0.0001": {
+          "sum_median_ms": 190.25888200002328,
+          "failed_cases": 0,
+          "max_error": 5.467639445036515e-06
+        },
+        "simple_center@0.0001": {
+          "sum_median_ms": 189.60602200002086,
+          "failed_cases": 0,
+          "max_error": 2.231486327112297e-05
+        },
+        "split3": {
+          "sum_median_ms": 104.8398910000401,
+          "failed_cases": 3,
+          "max_error": 0.38664341323564255
+        },
+        "split4": {
+          "sum_median_ms": 148.4804899999972,
+          "failed_cases": 1,
+          "max_error": 0.003642158287190658
+        },
+        "tensor@0.0001": {
+          "sum_median_ms": 194.54404799995473,
+          "failed_cases": 0,
+          "max_error": 2.8708344598381175e-05
+        },
+        "two_stage@0.0001": {
+          "sum_median_ms": 203.28290399999105,
+          "failed_cases": 0,
+          "max_error": 5.467639445036515e-06
+        }
+      }
+    }
+  },
+  "holdout": {
+    "512": {
+      "0.01": {
+        "all64": {
+          "sum_median_ms": 117.07392100015568,
+          "failed_cases": 0,
+          "max_error": 2.5342413484567497e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 5.327182000087305,
+          "failed_cases": 2,
+          "max_error": 0.022253717621353197
+        },
+        "batched32": {
+          "sum_median_ms": 5.177923999951872,
+          "failed_cases": 2,
+          "max_error": 0.022253717621353197
+        },
+        "center32": {
+          "sum_median_ms": 5.162811999980477,
+          "failed_cases": 0,
+          "max_error": 0.003980254091761114
+        },
+        "core64": {
+          "sum_median_ms": 53.18220999998857,
+          "failed_cases": 0,
+          "max_error": 4.035330434742059e-05
+        },
+        "half_batched": {
+          "sum_median_ms": 2.560769999945478,
+          "failed_cases": 6,
+          "max_error": 13.642892135125628
+        },
+        "half_corrected": {
+          "sum_median_ms": 12.370982000049935,
+          "failed_cases": 2,
+          "max_error": 0.019161234748779253
+        },
+        "left32": {
+          "sum_median_ms": 5.3814670000065234,
+          "failed_cases": 2,
+          "max_error": 0.013335884258870785
+        },
+        "limbs@0.01": {
+          "sum_median_ms": 65.34272400017471,
+          "failed_cases": 0,
+          "max_error": 0.0012405383579450896
+        },
+        "mix1": {
+          "sum_median_ms": 21.48072800008549,
+          "failed_cases": 0,
+          "max_error": 0.000639850618292648
+        },
+        "mix5": {
+          "sum_median_ms": 85.34321299987369,
+          "failed_cases": 0,
+          "max_error": 4.283382119465419e-06
+        },
+        "outside64": {
+          "sum_median_ms": 69.60948300007885,
+          "failed_cases": 0,
+          "max_error": 0.003980061928697517
+        },
+        "progressive@0.01": {
+          "sum_median_ms": 29.02031100001068,
+          "failed_cases": 0,
+          "max_error": 0.003980254091761114
+        },
+        "root64": {
+          "sum_median_ms": 21.50906200006375,
+          "failed_cases": 2,
+          "max_error": 0.020915791237896986
+        },
+        "shell@0.01": {
+          "sum_median_ms": 37.069264999956886,
+          "failed_cases": 0,
+          "max_error": 0.0012405383579450896
+        },
+        "simple@0.01": {
+          "sum_median_ms": 46.78271799986078,
+          "failed_cases": 0,
+          "max_error": 0.0012405383579450896
+        },
+        "simple_center@0.01": {
+          "sum_median_ms": 28.093565000006038,
+          "failed_cases": 0,
+          "max_error": 0.003980254091761114
+        },
+        "split3": {
+          "sum_median_ms": 76.08659100003479,
+          "failed_cases": 5,
+          "max_error": 0.7590019375460231
+        },
+        "split4": {
+          "sum_median_ms": 107.13991400007217,
+          "failed_cases": 0,
+          "max_error": 0.007218540314787697
+        },
+        "tensor@0.01": {
+          "sum_median_ms": 31.540419999998903,
+          "failed_cases": 0,
+          "max_error": 0.004747999656608759
+        },
+        "two_stage@0.01": {
+          "sum_median_ms": 29.020838999997522,
+          "failed_cases": 0,
+          "max_error": 0.003980254091761114
+        }
+      },
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 117.07392100015568,
+          "failed_cases": 0,
+          "max_error": 2.5342413484567497e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 5.327182000087305,
+          "failed_cases": 5,
+          "max_error": 0.022253717621353197
+        },
+        "batched32": {
+          "sum_median_ms": 5.177923999951872,
+          "failed_cases": 5,
+          "max_error": 0.022253717621353197
+        },
+        "center32": {
+          "sum_median_ms": 5.162811999980477,
+          "failed_cases": 4,
+          "max_error": 0.003980254091761114
+        },
+        "core64": {
+          "sum_median_ms": 53.18220999998857,
+          "failed_cases": 0,
+          "max_error": 4.035330434742059e-05
+        },
+        "half_batched": {
+          "sum_median_ms": 2.560769999945478,
+          "failed_cases": 12,
+          "max_error": 13.642892135125628
+        },
+        "half_corrected": {
+          "sum_median_ms": 12.370982000049935,
+          "failed_cases": 5,
+          "max_error": 0.019161234748779253
+        },
+        "left32": {
+          "sum_median_ms": 5.3814670000065234,
+          "failed_cases": 4,
+          "max_error": 0.013335884258870785
+        },
+        "limbs@0.0001": {
+          "sum_median_ms": 121.97224699997378,
+          "failed_cases": 0,
+          "max_error": 2.7713976464654174e-05
+        },
+        "mix1": {
+          "sum_median_ms": 21.48072800008549,
+          "failed_cases": 2,
+          "max_error": 0.000639850618292648
+        },
+        "mix5": {
+          "sum_median_ms": 85.34321299987369,
+          "failed_cases": 0,
+          "max_error": 4.283382119465419e-06
+        },
+        "outside64": {
+          "sum_median_ms": 69.60948300007885,
+          "failed_cases": 4,
+          "max_error": 0.003980061928697517
+        },
+        "progressive@0.0001": {
+          "sum_median_ms": 49.2042250001532,
+          "failed_cases": 0,
+          "max_error": 4.035330434742059e-05
+        },
+        "root64": {
+          "sum_median_ms": 21.50906200006375,
+          "failed_cases": 5,
+          "max_error": 0.020915791237896986
+        },
+        "shell@0.0001": {
+          "sum_median_ms": 51.0053880001351,
+          "failed_cases": 0,
+          "max_error": 4.035330434742059e-05
+        },
+        "simple@0.0001": {
+          "sum_median_ms": 76.13340200003904,
+          "failed_cases": 0,
+          "max_error": 2.7713976464654174e-05
+        },
+        "simple_center@0.0001": {
+          "sum_median_ms": 76.80344600009903,
+          "failed_cases": 0,
+          "max_error": 2.2454641816080092e-05
+        },
+        "split3": {
+          "sum_median_ms": 76.08659100003479,
+          "failed_cases": 9,
+          "max_error": 0.7590019375460231
+        },
+        "split4": {
+          "sum_median_ms": 107.13991400007217,
+          "failed_cases": 5,
+          "max_error": 0.007218540314787697
+        },
+        "tensor@0.0001": {
+          "sum_median_ms": 57.13786200010418,
+          "failed_cases": 0,
+          "max_error": 4.035330434742059e-05
+        },
+        "two_stage@0.0001": {
+          "sum_median_ms": 79.55052900007331,
+          "failed_cases": 0,
+          "max_error": 2.7713976464654174e-05
+        }
+      }
+    },
+    "1024": {
+      "0.01": {
+        "all64": {
+          "sum_median_ms": 936.7369720000056,
+          "failed_cases": 0,
+          "max_error": 2.5398846617378418e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 30.22297400008256,
+          "failed_cases": 2,
+          "max_error": 0.013719406800205362
+        },
+        "batched32": {
+          "sum_median_ms": 28.39352900002723,
+          "failed_cases": 2,
+          "max_error": 0.03072658719462739
+        },
+        "center32": {
+          "sum_median_ms": 30.512836999889714,
+          "failed_cases": 0,
+          "max_error": 0.003982824930497742
+        },
+        "core64": {
+          "sum_median_ms": 433.0435830000283,
+          "failed_cases": 0,
+          "max_error": 3.4925816735260764e-05
+        },
+        "half_batched": {
+          "sum_median_ms": 10.111091999988275,
+          "failed_cases": 6,
+          "max_error": 13.588206363100255
+        },
+        "half_corrected": {
+          "sum_median_ms": 57.32089200012069,
+          "failed_cases": 2,
+          "max_error": 0.03618118875353307
+        },
+        "left32": {
+          "sum_median_ms": 30.864433000033387,
+          "failed_cases": 0,
+          "max_error": 0.008577448518465088
+        },
+        "limbs@0.01": {
+          "sum_median_ms": 190.126518999989,
+          "failed_cases": 0,
+          "max_error": 0.0036454779942163592
+        },
+        "mix1": {
+          "sum_median_ms": 160.09329999997135,
+          "failed_cases": 0,
+          "max_error": 0.000457051538474121
+        },
+        "mix5": {
+          "sum_median_ms": 686.3053920000084,
+          "failed_cases": 0,
+          "max_error": 3.244408453397843e-06
+        },
+        "outside64": {
+          "sum_median_ms": 561.4693880000345,
+          "failed_cases": 0,
+          "max_error": 0.00398267293793291
+        },
+        "progressive@0.01": {
+          "sum_median_ms": 123.10946400020839,
+          "failed_cases": 0,
+          "max_error": 0.003982824930497742
+        },
+        "root64": {
+          "sum_median_ms": 165.60257099996534,
+          "failed_cases": 2,
+          "max_error": 0.029711070906907094
+        },
+        "shell@0.01": {
+          "sum_median_ms": 187.97415799997452,
+          "failed_cases": 0,
+          "max_error": 0.001713986024555843
+        },
+        "simple@0.01": {
+          "sum_median_ms": 273.9185690000454,
+          "failed_cases": 0,
+          "max_error": 0.001713986024555843
+        },
+        "simple_center@0.01": {
+          "sum_median_ms": 118.1789369999251,
+          "failed_cases": 0,
+          "max_error": 0.003982824930497742
+        },
+        "split3": {
+          "sum_median_ms": 314.32329400007575,
+          "failed_cases": 5,
+          "max_error": 0.38686223683502186
+        },
+        "split4": {
+          "sum_median_ms": 445.59246199997915,
+          "failed_cases": 0,
+          "max_error": 0.0036454779942163592
+        },
+        "tensor@0.01": {
+          "sum_median_ms": 129.96439099998724,
+          "failed_cases": 0,
+          "max_error": 0.004720678068573763
+        },
+        "two_stage@0.01": {
+          "sum_median_ms": 122.97365799992122,
+          "failed_cases": 0,
+          "max_error": 0.003982824930497742
+        }
+      },
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 936.7369720000056,
+          "failed_cases": 0,
+          "max_error": 2.5398846617378418e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 30.22297400008256,
+          "failed_cases": 5,
+          "max_error": 0.013719406800205362
+        },
+        "batched32": {
+          "sum_median_ms": 28.39352900002723,
+          "failed_cases": 5,
+          "max_error": 0.03072658719462739
+        },
+        "center32": {
+          "sum_median_ms": 30.512836999889714,
+          "failed_cases": 4,
+          "max_error": 0.003982824930497742
+        },
+        "core64": {
+          "sum_median_ms": 433.0435830000283,
+          "failed_cases": 0,
+          "max_error": 3.4925816735260764e-05
+        },
+        "half_batched": {
+          "sum_median_ms": 10.111091999988275,
+          "failed_cases": 12,
+          "max_error": 13.588206363100255
+        },
+        "half_corrected": {
+          "sum_median_ms": 57.32089200012069,
+          "failed_cases": 5,
+          "max_error": 0.03618118875353307
+        },
+        "left32": {
+          "sum_median_ms": 30.864433000033387,
+          "failed_cases": 4,
+          "max_error": 0.008577448518465088
+        },
+        "limbs@0.0001": {
+          "sum_median_ms": 710.9240949999958,
+          "failed_cases": 0,
+          "max_error": 3.774663191025896e-05
+        },
+        "mix1": {
+          "sum_median_ms": 160.09329999997135,
+          "failed_cases": 2,
+          "max_error": 0.000457051538474121
+        },
+        "mix5": {
+          "sum_median_ms": 686.3053920000084,
+          "failed_cases": 0,
+          "max_error": 3.244408453397843e-06
+        },
+        "outside64": {
+          "sum_median_ms": 561.4693880000345,
+          "failed_cases": 4,
+          "max_error": 0.00398267293793291
+        },
+        "progressive@0.0001": {
+          "sum_median_ms": 267.51415499990117,
+          "failed_cases": 0,
+          "max_error": 3.774663191025896e-05
+        },
+        "root64": {
+          "sum_median_ms": 165.60257099996534,
+          "failed_cases": 5,
+          "max_error": 0.029711070906907094
+        },
+        "shell@0.0001": {
+          "sum_median_ms": 295.9028949999265,
+          "failed_cases": 0,
+          "max_error": 3.774663191025896e-05
+        },
+        "simple@0.0001": {
+          "sum_median_ms": 495.743495999875,
+          "failed_cases": 0,
+          "max_error": 3.774663191025896e-05
+        },
+        "simple_center@0.0001": {
+          "sum_median_ms": 505.1861879999251,
+          "failed_cases": 0,
+          "max_error": 2.2335332397242176e-05
+        },
+        "split3": {
+          "sum_median_ms": 314.32329400007575,
+          "failed_cases": 10,
+          "max_error": 0.38686223683502186
+        },
+        "split4": {
+          "sum_median_ms": 445.59246199997915,
+          "failed_cases": 5,
+          "max_error": 0.0036454779942163592
+        },
+        "tensor@0.0001": {
+          "sum_median_ms": 318.72160400001803,
+          "failed_cases": 0,
+          "max_error": 3.4925816735260764e-05
+        },
+        "two_stage@0.0001": {
+          "sum_median_ms": 520.8663550000097,
+          "failed_cases": 0,
+          "max_error": 3.774663191025896e-05
+        }
+      }
+    }
+  }
+}

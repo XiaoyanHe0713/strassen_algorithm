@@ -1,0 +1,43 @@
+\section{When only the stored matrices are available}
+We tested the two-sided check on two fresh seeds in each family at both orders
+(36 inputs, three randomized rounds, 50 methods). We also strengthened the
+retry baseline. After one batched or center-out FP32 attempt, it jumps to a
+single fixed core width $p\in\{1,\ldots,6\}$, then to balanced FP64 if necessary.
+We give the simple baseline the best observed choice at each order, including
+the original retries with the same information. Each checked method has its
+own probability budget. The fixed competitor is again selected in hindsight.
+
+\begin{table}[htbp]\centering
+\caption{Fresh replay at $\tau=10^{-4}$. All entries are milliseconds per
+chain. Each listed method returned an accurate full matrix on every timed call.
+The one-sided check with only factor Frobenius bounds declined all 108 calls on each GPU.}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Tesla T4}&\multicolumn{2}{c}{NVIDIA L4}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & 512 & 1024 & 512 & 1024\\
+\midrule
+Fixed $C_5$, no check & \textbf{7.05} & 56.37 & \textbf{4.59} & 26.96\\
+No supplied bounds, best simple checked retry & 8.73 & 46.05 & 5.76 & 22.81\\
+No supplied bounds, progressive widening & 8.24 & \textbf{40.06} & 5.29 & \textbf{18.57}\\
+\midrule
+Supplied cap, best direct jump & 6.71 & 40.77 & 4.50 & 19.35\\
+Supplied cap, progressive widening & 5.91 & 33.38 & 4.05 & 15.55\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the T4 at 1024 the two-sided method beats the fixed choice by a factor of 1.41,
+and the strongest simple retry by 1.15. The latter uses a batched FP32
+product followed by $C_3$. The separate width sweep favored the batched
+start followed by $C_4$ at 48.73\,ms. The two runs of the three-product
+retry used fresh probes and different positions in the timing order.
+Across family reweightings, the descriptive speed-ratio ranges are
+$[1.02,2.15]$ against $C_5$ and $[0.96,1.36]$ against the simple retry.
+At 512 the cost of the second sweep exceeds the saving relative to $C_5$.
+The maximum observed two-sided error was $4.13\times10^{-5}$ or less in
+both orders. The cap-dependent rows use the same bound 5.01 as metadata
+from the generators. The separate spectral audit covered the earlier seeds.
+
+\input{portability}
+\input{trees}

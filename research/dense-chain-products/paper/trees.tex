@@ -1,0 +1,39 @@
+\section{Can a different FP32 tree recover the accuracy?}
+For eight ordered leaves, all 429 binary parenthesizations are small enough
+to enumerate. We stored the FP32 results of each distinct shorter tree on a
+contiguous interval, then evaluated each possible root once. This audit asks
+whether one fixed tree passes throughout a panel and whether \emph{any}
+tree passes on each individual input. The latter
+selection uses the full reference and is an oracle for the tested arithmetic.
+
+We also tested an input-dependent tree that a GPU can compute without a
+reference. For each interval $I$ we estimated its magnitude by
+$s_I=\norm{P_I G}_{\F}/\norm G_{\F}$ with eight FP32 Gaussian columns.
+All intervals of the same length were probed in a batched GPU call.
+On the interval hypergraph, set the leaf score to zero and minimize the
+proxy $e_Ls_R+s_Le_R+s_Ls_R$ over splits $I=L\,R$. This score favors a
+small product of intermediate magnitudes. It serves as a heuristic for the
+tree, and is independent of the acceptance proof. Its timing includes the
+probe sweep, search and final seven GEMMs.
+
+\input{tree-numbers}
+
+\section{What the measurements establish}
+At order 1024, these synthetic chains provide a practical reason to keep a
+wide central result after rejecting the surrounding FP32 product. The complete
+policy with the two-sided check beat both fixed precision and the fastest
+measured simple retry on the T4 and L4 panels. The trials measure the combined
+policy. The operation count isolates the saved wide products. At 512 the
+extra sweep erases the advantage over a fixed choice on both devices.
+The width that suffices for an unknown input is unavailable in advance.
+On a known easy family or at a looser target a fixed FP32 product can be
+considerably faster.
+
+The experiments concern resident square FP32 factors, full outputs, and one
+chain at a time. Matrix transfer, concurrent chains, alternate matrix
+algorithms inside a GEMM, and different distributions can change the
+ranking. The tolerance is normwise. Small entries can have larger relative
+errors. The main open question is how to choose both the location and the
+width of the high-precision subchain at the cost of a few skinny products.
+One way to test that idea would be to start with the tree chosen by the
+interval search and widen a subchain only if an independent check rejects it.

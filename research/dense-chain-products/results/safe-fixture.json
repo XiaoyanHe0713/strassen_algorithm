@@ -1,0 +1,29 @@
+{
+  "backend": "NumPy tensor adapter",
+  "outcomes": {
+    "exact_cancellation": {
+      "simple": "unresolved",
+      "simple_center": "unresolved",
+      "simple_mix3": "unresolved",
+      "center_mix3": "unresolved",
+      "progressive": "unresolved",
+      "smart": "unresolved"
+    },
+    "identity": {
+      "simple": "batched32",
+      "simple_center": "center32",
+      "simple_mix3": "batched32",
+      "center_mix3": "center32",
+      "progressive": "batched32",
+      "smart": "batched32"
+    },
+    "zero": {
+      "simple": "zero",
+      "simple_center": "zero",
+      "simple_mix3": "zero",
+      "center_mix3": "zero",
+      "progressive": "zero",
+      "smart": "zero"
+    }
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "no-cap": {
+    "512": {
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 113.00193599996078,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.5393967050370967e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 4.490728999911653,
+          "failed_cases": 9,
+          "abstentions": 0,
+          "max_error": 0.01718814763714297
+        },
+        "batched32": {
+          "sum_median_ms": 5.027735000027178,
+          "failed_cases": 10,
+          "abstentions": 0,
+          "max_error": 0.029362843667307174
+        },
+        "cap_jump_batched1@0.0001": {
+          "sum_median_ms": 100.90115900001706,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "cap_jump_batched2@0.0001": {
+          "sum_median_ms": 103.95876599994835,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.692350174570609e-05
+        },
+        "cap_jump_batched3@0.0001": {
+          "sum_median_ms": 81.06160800002726,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "cap_jump_batched4@0.0001": {
+          "sum_median_ms": 84.0762159999997,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "cap_jump_batched5@0.0001": {
+          "sum_median_ms": 87.13934900001163,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "cap_jump_batched6@0.0001": {
+          "sum_median_ms": 96.61877900001059,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "cap_jump_center1@0.0001": {
+          "sum_median_ms": 106.64881200005993,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "cap_jump_center2@0.0001": {
+          "sum_median_ms": 109.7211139999672,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "cap_jump_center3@0.0001": {
+          "sum_median_ms": 86.88707700005693,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "cap_jump_center4@0.0001": {
+          "sum_median_ms": 89.85185999989653,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "cap_jump_center5@0.0001": {
+          "sum_median_ms": 86.40764399999057,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "cap_jump_center6@0.0001": {
+          "sum_median_ms": 95.93266299998504,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "cap_progressive@0.0001": {
+          "sum_median_ms": 72.87982600001897,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "center32": {
+          "sum_median_ms": 4.443456000046808,
+          "failed_cases": 8,
+          "abstentions": 0,
+          "max_error": 0.004021507901625861
+        },
+        "core1": {
+          "sum_median_ms": 20.50987399996984,
+          "failed_cases": 6,
+          "abstentions": 0,
+          "max_error": 0.0005574135062716878
+        },
+        "core2": {
+          "sum_median_ms": 35.987175000059324,
+          "failed_cases": 5,
+          "abstentions": 0,
+          "max_error": 0.0003155605209914268
+        },
+        "core3": {
+          "sum_median_ms": 51.55907100004242,
+          "failed_cases": 2,
+          "abstentions": 0,
+          "max_error": 0.00026921281365932054
+        },
+        "core4": {
+          "sum_median_ms": 67.08947500001727,
+          "failed_cases": 1,
+          "abstentions": 0,
+          "max_error": 0.00014790441284941318
+        },
+        "core5": {
+          "sum_median_ms": 82.6169289999541,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 1.4829947223120727e-05
+        },
+        "core6": {
+          "sum_median_ms": 98.07884300005298,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 1.824740063262032e-06
+        },
+        "core7": {
+          "sum_median_ms": 113.61751199996206,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.5393967037405337e-08
+        },
+        "half_batched": {
+          "sum_median_ms": 3.596839999971735,
+          "failed_cases": 18,
+          "abstentions": 0,
+          "max_error": 17.952748117333996
+        },
+        "half_corrected": {
+          "sum_median_ms": 11.314739999960466,
+          "failed_cases": 10,
+          "abstentions": 0,
+          "max_error": 0.029291497482385218
+        },
+        "left32": {
+          "sum_median_ms": 4.770503999935727,
+          "failed_cases": 9,
+          "abstentions": 0,
+          "max_error": 0.010424456036655377
+        },
+        "one_no_cap@0.0001": {
+          "sum_median_ms": 172.7612829999714,
+          "failed_cases": 18,
+          "abstentions": 54,
+          "max_error": null
+        },
+        "outside64": {
+          "sum_median_ms": 67.06860899998901,
+          "failed_cases": 7,
+          "abstentions": 0,
+          "max_error": 0.004021187959691115
+        },
+        "root64": {
+          "sum_median_ms": 20.706050000057985,
+          "failed_cases": 10,
+          "abstentions": 0,
+          "max_error": 0.02793724402973929
+        },
+        "split3": {
+          "sum_median_ms": 43.059450999976434,
+          "failed_cases": 16,
+          "abstentions": 0,
+          "max_error": 0.7606685508217812
+        },
+        "split4": {
+          "sum_median_ms": 57.15136999992865,
+          "failed_cases": 7,
+          "abstentions": 0,
+          "max_error": 0.007215615117301383
+        },
+        "two_center_mix3@0.0001": {
+          "sum_median_ms": 110.30665300006604,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "two_jump_batched1@0.0001": {
+          "sum_median_ms": 123.59340399996199,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_jump_batched2@0.0001": {
+          "sum_median_ms": 126.5738750000196,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_jump_batched3@0.0001": {
+          "sum_median_ms": 103.68872200012902,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "two_jump_batched4@0.0001": {
+          "sum_median_ms": 106.80080699995642,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_jump_batched5@0.0001": {
+          "sum_median_ms": 109.83985399997209,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_jump_batched6@0.0001": {
+          "sum_median_ms": 119.2165090000401,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_jump_center1@0.0001": {
+          "sum_median_ms": 129.47288699993464,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_jump_center2@0.0001": {
+          "sum_median_ms": 132.5813100000346,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_jump_center3@0.0001": {
+          "sum_median_ms": 109.60922999996114,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "two_jump_center4@0.0001": {
+          "sum_median_ms": 112.65287900002363,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_jump_center5@0.0001": {
+          "sum_median_ms": 109.20816500009778,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_jump_center6@0.0001": {
+          "sum_median_ms": 118.62150299998575,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_progressive@0.0001": {
+          "sum_median_ms": 95.16410000006204,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "two_simple@0.0001": {
+          "sum_median_ms": 128.92936799985932,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.889077277012405e-05
+        },
+        "two_simple_center@0.0001": {
+          "sum_median_ms": 128.48776399997064,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.025815778410777e-05
+        },
+        "two_simple_mix3@0.0001": {
+          "sum_median_ms": 104.41427399990744,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        },
+        "two_smart@0.0001": {
+          "sum_median_ms": 103.30187600007434,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.149891813559463e-05
+        }
+      }
+    },
+    "1024": {
+      "0.0001": {
+        "all64": {
+          "sum_median_ms": 673.7882919999265,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.5375120070513675e-08
+        },
+        "balanced32": {
+          "sum_median_ms": 21.751622000010684,
+          "failed_cases": 10,
+          "abstentions": 0,
+          "max_error": 0.02055237747190714
+        },
+        "batched32": {
+          "sum_median_ms": 22.284361999993507,
+          "failed_cases": 11,
+          "abstentions": 0,
+          "max_error": 0.041134400748207525
+        },
+        "cap_jump_batched1@0.0001": {
+          "sum_median_ms": 461.903881999973,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_batched2@0.0001": {
+          "sum_median_ms": 480.5064879999179,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_batched3@0.0001": {
+          "sum_median_ms": 348.2829320000178,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_batched4@0.0001": {
+          "sum_median_ms": 367.0350619998999,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_batched5@0.0001": {
+          "sum_median_ms": 385.95820500000855,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_batched6@0.0001": {
+          "sum_median_ms": 442.5157530000945,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "cap_jump_center1@0.0001": {
+          "sum_median_ms": 498.7379039999382,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "cap_jump_center2@0.0001": {
+          "sum_median_ms": 517.7802659999031,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "cap_jump_center3@0.0001": {
+          "sum_median_ms": 385.469255999908,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.803436040713746e-05
+        },
+        "cap_jump_center4@0.0001": {
+          "sum_median_ms": 404.2094990001033,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "cap_jump_center5@0.0001": {
+          "sum_median_ms": 385.20317200018894,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "cap_jump_center6@0.0001": {
+          "sum_median_ms": 442.02668799999856,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "cap_progressive@0.0001": {
+          "sum_median_ms": 279.95209699992074,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "center32": {
+          "sum_median_ms": 21.832507999903328,
+          "failed_cases": 10,
+          "abstentions": 0,
+          "max_error": 0.005020234036829527
+        },
+        "core1": {
+          "sum_median_ms": 114.60683399994309,
+          "failed_cases": 8,
+          "abstentions": 0,
+          "max_error": 0.0006767237204575195
+        },
+        "core2": {
+          "sum_median_ms": 207.0897019999336,
+          "failed_cases": 6,
+          "abstentions": 0,
+          "max_error": 0.0003866533251159499
+        },
+        "core3": {
+          "sum_median_ms": 299.9598729999491,
+          "failed_cases": 3,
+          "abstentions": 0,
+          "max_error": 0.00033839256586063723
+        },
+        "core4": {
+          "sum_median_ms": 393.17470900010676,
+          "failed_cases": 1,
+          "abstentions": 0,
+          "max_error": 0.0001856913728584592
+        },
+        "core5": {
+          "sum_median_ms": 485.23197799980267,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 1.8581791183471837e-05
+        },
+        "core6": {
+          "sum_median_ms": 578.173447999859,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.2856019829523767e-06
+        },
+        "core7": {
+          "sum_median_ms": 671.6566290000685,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 2.5375051988093702e-08
+        },
+        "half_batched": {
+          "sum_median_ms": 9.419578999910527,
+          "failed_cases": 18,
+          "abstentions": 0,
+          "max_error": 17.950611384770326
+        },
+        "half_corrected": {
+          "sum_median_ms": 45.20442799994839,
+          "failed_cases": 11,
+          "abstentions": 0,
+          "max_error": 0.03745638100714905
+        },
+        "left32": {
+          "sum_median_ms": 22.089116000103104,
+          "failed_cases": 9,
+          "abstentions": 0,
+          "max_error": 0.012563693624800063
+        },
+        "one_no_cap@0.0001": {
+          "sum_median_ms": 822.6889639999229,
+          "failed_cases": 18,
+          "abstentions": 54,
+          "max_error": null
+        },
+        "outside64": {
+          "sum_median_ms": 393.29315800023323,
+          "failed_cases": 8,
+          "abstentions": 0,
+          "max_error": 0.005020065888167569
+        },
+        "root64": {
+          "sum_median_ms": 115.67375500004573,
+          "failed_cases": 11,
+          "abstentions": 0,
+          "max_error": 0.03953284724950346
+        },
+        "split3": {
+          "sum_median_ms": 285.46805900001004,
+          "failed_cases": 16,
+          "abstentions": 0,
+          "max_error": 0.9956692573808394
+        },
+        "split4": {
+          "sum_median_ms": 428.21875400002796,
+          "failed_cases": 7,
+          "abstentions": 0,
+          "max_error": 0.009449628174797822
+        },
+        "two_center_mix3@0.0001": {
+          "sum_median_ms": 467.5568309999676,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_batched1@0.0001": {
+          "sum_median_ms": 505.0637180000024,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_batched2@0.0001": {
+          "sum_median_ms": 524.0892869999243,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_batched3@0.0001": {
+          "sum_median_ms": 429.4933509999339,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_batched4@0.0001": {
+          "sum_median_ms": 410.5377780000481,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_batched5@0.0001": {
+          "sum_median_ms": 429.3142529999727,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_batched6@0.0001": {
+          "sum_median_ms": 485.8706629998437,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_jump_center1@0.0001": {
+          "sum_median_ms": 542.5199440000483,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_center2@0.0001": {
+          "sum_median_ms": 561.4095139999336,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_center3@0.0001": {
+          "sum_median_ms": 466.79765999999745,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_center4@0.0001": {
+          "sum_median_ms": 447.6885520000451,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_center5@0.0001": {
+          "sum_median_ms": 428.7347959999295,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_jump_center6@0.0001": {
+          "sum_median_ms": 485.3616290000389,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_progressive@0.0001": {
+          "sum_median_ms": 334.2703170001471,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_simple@0.0001": {
+          "sum_median_ms": 545.2044639998235,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_simple_center@0.0001": {
+          "sum_median_ms": 543.8818089999415,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 3.515691994839333e-05
+        },
+        "two_simple_mix3@0.0001": {
+          "sum_median_ms": 430.2250340001308,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        },
+        "two_smart@0.0001": {
+          "sum_median_ms": 413.9486429999124,
+          "failed_cases": 0,
+          "abstentions": 0,
+          "max_error": 4.06812659230163e-05
+        }
+      }
+    }
+  }
+}

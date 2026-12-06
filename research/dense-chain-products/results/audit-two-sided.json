@@ -1,0 +1,247 @@
+{
+  "backend": "NumPy tensor adapter",
+  "trials": [
+    {
+      "n": 512,
+      "family": "clustered",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 34.21508315357655
+    },
+    {
+      "n": 512,
+      "family": "clustered",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "center32",
+      "relative_error": 0.0038744582320038115,
+      "normalized_radius": 2.5174867591247565e-06
+    },
+    {
+      "n": 512,
+      "family": "clustered",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 34.21508315357655
+    },
+    {
+      "n": 512,
+      "family": "clustered",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "center3",
+      "relative_error": 3.0276969790424123e-05,
+      "normalized_radius": 2.5174867591247565e-06
+    },
+    {
+      "n": 512,
+      "family": "alternating",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 34.12760500803775
+    },
+    {
+      "n": 512,
+      "family": "alternating",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 3.762452109588865e-06,
+      "normalized_radius": 2.9733552395129594e-09
+    },
+    {
+      "n": 512,
+      "family": "alternating",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 34.12760500803775
+    },
+    {
+      "n": 512,
+      "family": "alternating",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 3.762452109588865e-06,
+      "normalized_radius": 2.9733552395129594e-09
+    },
+    {
+      "n": 512,
+      "family": "orthogonal",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 0.00821733652872249
+    },
+    {
+      "n": 512,
+      "family": "orthogonal",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 7.525833186856284e-07,
+      "normalized_radius": 3.2264072615069985e-10
+    },
+    {
+      "n": 512,
+      "family": "orthogonal",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 0.00821733652872249
+    },
+    {
+      "n": 512,
+      "family": "orthogonal",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 7.525833186856284e-07,
+      "normalized_radius": 3.2264072615069985e-10
+    },
+    {
+      "n": 1024,
+      "family": "clustered",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 1078.4849468526522
+    },
+    {
+      "n": 1024,
+      "family": "clustered",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "center1",
+      "relative_error": 0.0005118374437814853,
+      "normalized_radius": 9.081035008418524e-06
+    },
+    {
+      "n": 1024,
+      "family": "clustered",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 1078.4849468526522
+    },
+    {
+      "n": 1024,
+      "family": "clustered",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "center3",
+      "relative_error": 3.220495896744619e-05,
+      "normalized_radius": 9.081035008418524e-06
+    },
+    {
+      "n": 1024,
+      "family": "alternating",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 1077.1171532166418
+    },
+    {
+      "n": 1024,
+      "family": "alternating",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 4.281153306082853e-06,
+      "normalized_radius": 2.9544272721855537e-08
+    },
+    {
+      "n": 1024,
+      "family": "alternating",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 1077.1171532166418
+    },
+    {
+      "n": 1024,
+      "family": "alternating",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 4.281153306082853e-06,
+      "normalized_radius": 2.9544272721855537e-08
+    },
+    {
+      "n": 1024,
+      "family": "orthogonal",
+      "tol": 0.01,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 0.2591406258092596
+    },
+    {
+      "n": 1024,
+      "family": "orthogonal",
+      "tol": 0.01,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 7.815010705694452e-07,
+      "normalized_radius": 1.2435032667931459e-09
+    },
+    {
+      "n": 1024,
+      "family": "orthogonal",
+      "tol": 0.0001,
+      "method": "one_sided",
+      "chosen": "unresolved",
+      "relative_error": null,
+      "normalized_radius": 0.2591406258092596
+    },
+    {
+      "n": 1024,
+      "family": "orthogonal",
+      "tol": 0.0001,
+      "method": "two_sided",
+      "chosen": "batched32",
+      "relative_error": 7.815010705694452e-07,
+      "normalized_radius": 1.2435032667931459e-09
+    }
+  ],
+  "exact_fixtures": {
+    "exact_cancellation": {
+      "simple": "unresolved",
+      "simple_center": "unresolved",
+      "simple_mix3": "unresolved",
+      "center_mix3": "unresolved",
+      "progressive": "unresolved",
+      "smart": "unresolved"
+    },
+    "identity": {
+      "simple": "batched32",
+      "simple_center": "center32",
+      "simple_mix3": "batched32",
+      "center_mix3": "center32",
+      "progressive": "batched32",
+      "smart": "batched32"
+    },
+    "zero": {
+      "simple": "zero",
+      "simple_center": "zero",
+      "simple_mix3": "zero",
+      "center_mix3": "zero",
+      "progressive": "zero",
+      "smart": "zero"
+    }
+  }
+}

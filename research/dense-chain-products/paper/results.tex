@@ -1,0 +1,83 @@
+\section{Experiments on the Tesla T4}
+We generated eight complete dense FP32 factors for each input. The first six families
+use independent singular bases, clustered, alternating or shuffled stretches and
+reversals, small rotations of adjacent bases, or a continuously graded spectrum.
+Three further families shift the cancellation away from the center, change the
+dimension of the stretched subspace, or compose noncommuting shears with their
+inverses in reverse order. All nine are synthetic. The algorithms receive the
+stored factors without the generating bases, family labels or seed.
+
+The exploratory screen used four development and twelve held-out chains at
+each order. At $\tau=10^{-2}$, plain center-out FP32 met the target on the
+screen's held-out sample and was faster than checking and retrying.
+This selected $\tau=10^{-4}$ and progressive widening for independent confirmation.
+We then used three fresh seeds per family per order, giving 54 inputs.
+The study used PyTorch 2.14.1 with CUDA 13.0, TF32 disabled, and FP16
+reduced-precision reductions disabled. Each method was warmed on each input.
+Five rounds per input randomized the method order. Host wall time with CUDA
+synchronization includes casts, probes, decisions and repeated products.
+The factors already reside on the GPU. Generation, host transfer and the
+evaluation reference are outside the timed call.
+
+We evaluated returned FP32 matrices against a center-out FP64 product of the
+stored matrices. Its largest relative discrepancy from a second, balanced
+FP64 evaluation was $9.20\times 10^{-11}$ on the confirmation panel.
+Agreement between two FP64 evaluations is an empirical cross-check.
+A candidate qualifies only if every timed result meets $\tau$ on every input
+of the indicated order. An abstention counts as a failure. For latency, we
+take the median over rounds on each input and average those medians with equal
+weight. In particular, an unusually expensive chain is charged its full cost.
+
+\begin{table}[htbp]\centering
+\caption{Confirmation at $\tau=10^{-4}$, with the common supplied factor norm
+bound 5.01. Latencies are milliseconds per chain. A failed input has an abstention
+or at least one returned error above tolerance.}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Latency (ms)} & \multicolumn{2}{c}{Failed inputs / 27}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & 512 & 1024 & 512 & 1024\\
+\midrule
+FP32 center-out $C_0$ & 0.42 & 2.49 & 13 & 12\\
+Fixed four-product core $C_4$ & 5.73 & 44.86 & 4 & 4\\
+Fixed five-product core $C_5$ & 7.05 & 55.40 & 0 & 0\\
+All FP64, output rounded & 9.67 & 76.49 & 0 & 0\\
+Checked $C_0\to C_3\to$ balanced FP64 & 7.67 & 46.38 & 0 & 0\\
+Suffix-growth selection & 7.11 & 44.95 & 0 & 0\\
+Progressive widening & \textbf{6.19} & \textbf{35.57} & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 24 methods include every fixed center width, fixed FP32 trees, an FP64 root
+and an FP64 shell, native FP64, half-precision products and split-input variants.
+Our high-level split kernels provide reproducible arithmetic baselines. An optimized
+implementation of Ootomo and Yokota's algorithm was not timed. Among all tested
+fixed choices, $C_5$ was the fastest to satisfy the target throughout.
+The worst observed error with progressive widening was $4.26\times10^{-5}$.
+With the supplied cap it accepted the first batched FP32 result on 95 of 270
+calls and used the full seven-product FP64 core twice. At order 1024 the recorded
+routes required 259 square FP64 multiplies. Recomputing each attempted core from
+scratch along the same routes would require 404. An offline audit regenerated
+the 54 confirmation inputs from the same seeds and checked the 432 stored
+factors. A Cholesky witness $L$ for $25I-A^\mathsf TA$ gave
+$\norm A_2^2\le 25+\norm{25I-A^\mathsf TA-LL^\mathsf T}_{\F}$,
+with FP64 rounding allowances. Every upper bound was below 5.01.
+The audit cost is outside Table~1. The inputs timed in that panel were not hashed.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.88\linewidth]{families.pdf}
+\caption{Time for fixed $C_5$ divided by time for progressive widening,
+using the sums of per-input median latencies in each confirmation family.
+Values above one favor widening. Three shifted chains at order 1024 favor
+fixed $C_5$ despite the overall advantage of widening.}
+\end{figure}
+
+The equal-family speed ratios relative to $C_5$ are 1.14 at 512 and 1.56 at
+1024. Family composition matters. Resampling the nine full families with
+replacement gives descriptive 95\% percentile ranges of $[0.85,1.68]$ and
+$[1.08,2.60]$, respectively. The panel consists of designed families, so these
+ranges describe reweighting sensitivity. They do not establish performance
+on a population of applications.
+
+\input{replay}

@@ -1,0 +1,6 @@
+# Preserve hashes of experimental inputs and raw measurements across platforms.
+*.json -text whitespace=cr-at-eol
+*.csv -text whitespace=cr-at-eol
+*.npz binary
+*.pdf binary
+*.py text eol=lf

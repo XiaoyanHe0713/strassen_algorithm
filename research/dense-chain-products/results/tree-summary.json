@@ -1,0 +1,42 @@
+{
+  "512": {
+    "cases": 27,
+    "one_tree_all": 0,
+    "best_fixed_successes": 15,
+    "oracle_successes": 16,
+    "heuristic_successes": 16,
+    "no_success_by_family": {
+      "clustered": 3,
+      "unbalanced_subspace": 3,
+      "perturbed": 2,
+      "shifted": 3
+    },
+    "max_best_tree_error": 0.005605423715333045,
+    "mean_median_ms": {
+      "rms_tree": 1.344186000004036,
+      "center32": 0.5027439629564604,
+      "balanced32": 0.5191647407493157,
+      "capped_progressive": 7.222222148163416
+    }
+  },
+  "1024": {
+    "cases": 27,
+    "one_tree_all": 0,
+    "best_fixed_successes": 16,
+    "oracle_successes": 16,
+    "heuristic_successes": 16,
+    "no_success_by_family": {
+      "unbalanced_subspace": 3,
+      "shifted": 3,
+      "clustered": 3,
+      "perturbed": 2
+    },
+    "max_best_tree_error": 0.00559193578462506,
+    "mean_median_ms": {
+      "rms_tree": 4.729830407389575,
+      "center32": 2.864417518544037,
+      "balanced32": 2.9017819629778523,
+      "capped_progressive": 41.27848974074503
+    }
+  }
+}

@@ -1,0 +1,235 @@
+\documentclass{article}
+\usepackage{fullpage}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.8}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathrm F}
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{Where Should Double Precision Go in a Dense Matrix Chain?}
+\author{Xiaoyan He}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Eight square matrices admit 429 parenthesizations, all with the same classical
+arithmetic count. Their floating-point errors can differ because a large
+intermediate product can precede a nearly cancelling contraction. We study
+whether a GPU can select the order and precision of the products cheaply
+enough to deliver a full matrix at a prescribed relative Frobenius tolerance.
+One policy widens a double-precision central subproduct and reuses it on
+retries. Another uses the growth of partial products acting on random vectors
+to choose its first attempt. A finite-precision residual check permits either
+policy to return a matrix or decline. We study the policies on a Tesla T4
+and replay the strongest comparisons on an NVIDIA L4
+with eight dense FP32 factors of order 512 or 1024. The comparisons include
+fixed precision placements that incur no checking overhead and inexpensive
+checked retries. With a supplied upper bound on each factor's spectral norm,
+progressive widening met the $10^{-4}$ target in all 270 timed calls on
+54 held-out inputs. At order 1024 its equal-input mean of median latencies
+was 35.6\,ms, compared with 55.4\,ms for the fastest fixed method meeting
+the target throughout and 46.4\,ms for the fastest of four prespecified
+checked retries on this sample. On a second sample, the version using only
+stored entries took 40.1\,ms versus 46.1\,ms for the best simple checked
+retry at 1024. On the L4 these times were 18.6 and 22.8\,ms. Fixed precision
+was faster at 512 on both GPUs. An exhaustive audit found
+11 inputs per order on which all 429 FP32 trees missed the target.
+\end{abstract}
+
+\section{How the order exposes cancellation}
+Let $P=A_1\cdots A_8$ denote the exact product of the \emph{stored} real
+FP32 factors. The output is a dense FP32 matrix $C$. For a nonzero product
+we ask for $\norm{P-C}_{\F}/\norm{P}_{\F}\leq\tau$, where $\norm{\cdot}_{\F}$
+is the Frobenius norm. Each complete factor is $n\times n$, and all factors
+reside on the GPU. Each binary tree has seven dense matrix products.
+
+An example shows why even these equal-cost trees deserve different treatment.
+Let $D=\operatorname{diag}(sI,s^{-1}I)$ with $s>1$ and take orthogonal $Q_i$.
+Before storage rounding, set
+\[
+ A_i=Q_{i-1}D^{b_i}Q_i^\mathsf{T},\qquad
+ (b_1,\ldots,b_8)=(1,1,1,1,-1,-1,-1,-1).
+\]
+The exact product telescopes to $Q_0Q_8^\mathsf{T}$. The balanced tree ends
+by multiplying two matrices of spectral norm $s^4$, while their product has
+spectral norm one. The corresponding product of operand norms is $s^8$.
+Starting at $A_4A_5$ and adding adjacent factors alternately from the left
+and right keeps every exact intermediate spectral norm at most $s$.
+This example identifies where rounding errors \emph{can} be amplified.
+It also explains why shifted cancellation, misaligned bases and noncommuting
+factors are important tests of any rule that favors the center.
+
+Classical matrix-chain optimization assigns a cost to each way of splitting
+an interval of factors. Barthels, Copik and Bientinesi generalized this search
+to kernel selection under matrix properties and measured cost~\cite{chain}.
+Tsao studied error complexity for matrix chains decades earlier~\cite{tsao}.
+For eight factors the possible contractions form a directed hypergraph.
+The two inputs to each edge are adjacent intervals $[i,j]$ and $[j+1,\ell]$,
+and its output is $[i,\ell]$. A precision choice labels the edge. Our
+experiments enumerate all FP32 trees and compare all central widths on one tree.
+Here the additional decision is how much accurate arithmetic an \emph{individual}
+input requires. Gaussian tests of matrix-product residuals have a direct
+precedent in Ji, Mascagni and Li~\cite{freivalds}, who explicitly extend their fault-detection test to an arbitrary number of factors. Their left and right tests localize faults. Here a second sweep bounds prefix amplification in a computed reference action. Low-precision GPU products
+with error correction offer another competitor~\cite{ootomo}. Modern INT8
+emulation can also use modular products and Chinese remaindering~\cite{ozaki}.
+Our split-product baseline uses three or four radix-128 limbs and leaves out
+higher-order cross terms. Its timings apply to this implementation. We study the
+cost of combining selective precision, a check of the complete chain and reuse
+of work after a failed check.
+
+\section{Two policies for placing precision}
+Write $C_p$ for the center-out tree whose first $p$ matrix products are
+computed in FP64. Start with $A_4 A_5$, then prepend $A_3$, append $A_6$,
+prepend $A_2$, append $A_7$, prepend $A_1$ and append $A_8$. After the
+first $p$ products, round the central result to FP32 and finish in FP32.
+Thus $C_0$ is the ordinary center-out FP32 product, and $C_7$ rounds only
+the final FP64 product. The balanced FP32 tree $B$ instead groups adjacent
+pairs in three batched GPU calls. Either order preserves the sequence of factors.
+
+\textbf{Progressive widening.} Check $B$ first. If the measured upper residual
+ratio defined below is at most $12\tau$ but exceeds the acceptance threshold,
+also try $C_0$. If necessary, try $C_1,C_3,C_5,C_7$ in order. When $C_p$
+fails, keep the central FP64 result. Building the next wider core requires
+only the newly promoted multiplications. The FP32 outer products and their
+check must be repeated. A fast path makes this policy attractive when $B$
+often passes. Repeated unsuccessful trials can make it expensive.
+
+\textbf{Selection from suffix growth.} During the residual check, we already
+compute a skinny matrix after applying the last $j$ factors to random vectors,
+$Y_j=A_{9-j}\cdots A_8\Omega$, with $Y_0=\Omega$. Let
+\[
+ v_j=\log\frac{\norm{Y_j}_{\F}}{\norm{Y_0}_{\F}}
+       -\sum_{i=9-j}^8\log\frac{\norm{A_i}_{\F}}{\sqrt n},
+ \qquad H=\exp\!\left(\max_{0\le j\le8}\bigl(v_j-jv_8/8\bigr)\right).
+\]
+$H$ measures a rise in normalized suffix magnitude above the line between
+the two endpoints. It is invariant in exact arithmetic to independent nonzero
+scalar rescalings of the factors. At $\tau=10^{-4}$, $H\le1.75$ starts with
+a three-product FP16 correction followed, if necessary, by $B$. For
+$1.75<H<40$ the order is $B,C_5$. For $H\ge40$ it is $C_3,C_5$.
+Every branch ends with the option of a checked balanced FP64 product
+rounded to FP32. The thresholds were set during development. They guide the
+order of trials and do not enter the accuracy proof.
+
+\section{Checking a product without forming a second full product}
+Draw $k$ independent standard Gaussian columns in $\Omega\in\mathbb R^{n\times k}$.
+A right-to-left sweep computes an approximation to $P\Omega$. Each proposed
+output requires just one further skinny product, $C\Omega$. For fixed $k$,
+the check takes $O(kn^2)$ arithmetic per factor. Its conversions, memory
+traffic, reductions and host synchronization still contribute to latency.
+Use $U(C)$ for an upper bound on
+$\norm{(P-C)\Omega}_{\F}/(\sqrt{k}\norm C_{\F})$. With a fixed candidate
+family of size $m$, choose $t$ as the unique solution in $(0,1)$ of
+\begin{equation}\label{eq:tail}
+ t-1-\log t = (2/k)\log(m/\eta).
+\end{equation}
+Accept if $U(C)\le\sqrt{t}\,\tau/(1+\tau)$. The implementation uses $k=16$
+and a total failure budget $\alpha=0.01$. Every fallback is subject to a
+check. A zero factor permits a direct exact zero output.
+
+\begin{theorem}\label{thm:sketch}
+Fix the stored input. Suppose each eligible candidate value is independent
+of the probes, and $U(C)$ is a valid upper bound for every candidate with
+nonzero norm. A zero candidate is accepted only when a zero factor proves that the exact product vanishes. Under the ideal Gaussian model the probability that any
+accepted candidate violates $\norm{P-C}_{\F}\le\tau\norm P_{\F}$ is at most
+$\eta$. The order of attempts may depend on the probes.
+\end{theorem}
+\noindent\emph{Proof.} For a fixed $E=P-C\ne0$, write
+$w_i=\sigma_i(E)^2/\norm E_{\F}^2$. Rotational invariance gives
+$X=\norm{E\Omega}_{\F}^2/\norm E_{\F}^2=\sum_i w_i X_i$, with independent
+$X_i\sim\chi^2_k$. For $\lambda>0$,
+$\mathbb E e^{-\lambda X}=\prod_i(1+2\lambda w_i)^{-k/2}
+\le(1+2\lambda)^{-k/2}$, since $\sum_iw_i=1$. Applying Markov's inequality
+with $\lambda=(1/t-1)/2$ gives
+$\Pr(X\le kt)\le\exp\{k(1-t+\log t)/2\}=\eta/m$.
+A union bound covers all $m$ fixed outputs. On the complementary event, an
+accepted $C$ satisfies $\norm E_{\F}\le \tau\norm C_{\F}/(1+\tau)$.
+Now use $\norm C_{\F}\le\norm P_{\F}+\norm E_{\F}$. A zero residual
+already satisfies the target. \hfill$\square$
+
+This is a one-sided Gaussian trace estimate for $E^\mathsf{T}E$
+of the kind analyzed in~\cite{trace}. The bound is per call for a fixed
+input. The actual generator provides stored pseudorandom binary64 samples.
+The ideal model and ordinary binary64 dot-product and reduction bounds are
+assumptions behind the probability statement.
+
+\paragraph{Bounding reference roundoff.}
+Set $\widehat{W}_9=\Omega$ and
+$\widehat{W}_i=\fl_{64}(A_i\widehat{W}_{i+1})$. For $u=2^{-53}$ and
+$\gamma_d=du/(1-du)$, the ordinary dot-product bound~\cite{higham} gives
+the local Frobenius radius
+$\epsilon_i=\gamma_{2n+4}\norm{A_i}_{\F}\norm{\widehat{W}_{i+1}}_{\F}$
+in the normal range. With $\beta_i\ge\norm{A_i}_2$, the recurrence
+$d_9=0$, $d_i=\beta_i d_{i+1}+\epsilon_i$ bounds
+$\norm{P\Omega-\widehat{W}_1}_{\F}$ by $d_1$. Add this to a bound on the
+computed difference $\norm{\fl_{64}(C\Omega)-\widehat W_1}_{\F}$ and the
+dot-product error radius for $C\Omega$. Dividing by $\sqrt k$ and a positive
+lower bound for $\norm C_{\F}$ yields $U(C)$. The code inflates norm reads
+and scalar operations, covers tiny products by absolute allowances and
+declines unresolved checks. It assumes standard FP64 operations without
+intermediate overflow or reduced-precision multiplication. Taking
+$\beta_i=\norm{A_i}_{\F}$ is always possible with a norm enclosure.
+A tighter spectral bound supplied with the factors reduces unnecessary refusals.
+
+The roundoff allowance matters even when the dense inputs fit in FP32.
+Let the first row of $A_1$ begin with $(2^{80},1,-2^{80})$ and the first
+column of $A_2$ with $(1,1,1)^\mathsf{T}$. Give the two factors one
+independent unit path from row 2 to column 2, set their other entries to
+zero and append six identities. The exact product has two unit diagonal
+entries. A binary64 dot product can lose the first unit. If a candidate
+and the reference action lose it together, an unguarded discrepancy can
+be tiny despite relative error $1/\sqrt 2$. The archived fixture exercises
+this case and the guarded check can decline the output.
+
+\paragraph{An alternative when no spectral bounds are supplied.}
+Write $P_i=A_1\cdots A_i$, $P_0=I$. Telescoping the right sweep gives
+$\norm{P\Omega-\widehat W_1}_{\F}\le\sum_{i=1}^8\norm{P_{i-1}}_2\epsilon_i$.
+Probe each prefix with a second Gaussian block $G$ by multiplying successively
+by $A_i^\mathsf T$. For a leading left singular vector $u_i$ of $P_i$,
+$\norm{P_i^\mathsf{T}G}_2\ge\norm{P_i}_2\norm{u_i^\mathsf{T}G}_2$.
+$\norm{u_i^\mathsf{T}G}_2^2$ has a $\chi^2_k$ distribution. For the seven
+nonempty prefixes, use~\eqref{eq:tail} with $m=7$ and $\eta=\alpha/2$.
+Then simultaneous upper bounds on the prefix norms follow by dividing
+upper bounds for $\norm{P_i^\mathsf{T}G}_2$ by $\sqrt{kt}$.
+The implementation bounds the computed skinny norm using its $k\times k$
+Gram matrix and includes the left sweep's FP64 roundoff; the deterministic
+Frobenius recurrence above suffices for this auxiliary sweep. This use of
+Gaussian probes to estimate spectral norms follows established randomized
+linear algebra practice~\cite{halko}. Allocate the other $\alpha/2$ to
+Theorem~\ref{thm:sketch}. With supplied deterministic bounds the full
+$\alpha$ is available for that theorem.
+
+\input{results}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{chain} H. Barthels, M. Copik and P. Bientinesi.
+\href{https://doi.org/10.1145/3168804}{The generalized matrix chain algorithm}.
+\emph{CGO}, 138--148 (2018).
+\bibitem{tsao} N.-K. Tsao.
+\href{https://doi.org/10.1109/TC.1981.1675694}{Error complexity analysis of algorithms for matrix multiplication and matrix chain product}.
+\emph{IEEE Trans. Comput.} 30, 758--771 (1981).
+\bibitem{freivalds} H. Ji, M. Mascagni and Y. Li.
+\href{https://arxiv.org/abs/1705.10449}{Gaussian variant of Freivalds' algorithm for efficient and reliable matrix product verification}.
+\emph{Monte Carlo Methods Appl.} 26, 273--284 (2020).
+\bibitem{ootomo} H. Ootomo and R. Yokota.
+\href{https://arxiv.org/abs/2203.03341}{Recovering single precision accuracy from Tensor Cores while surpassing the FP32 theoretical peak performance}.
+\emph{Int. J. High Perform. Comput. Appl.} (2022).
+\bibitem{ozaki} K. Ozaki, Y. Uchino and T. Imamura.
+\href{https://arxiv.org/abs/2504.08009}{Ozaki scheme II: a GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique}.
+\emph{Int. J. High Perform. Comput. Appl.} (2026), doi:10.1177/10943420261467787.
+\bibitem{trace} F. Roosta-Khorasani and U. Ascher.
+\href{https://arxiv.org/abs/1308.2475}{Improved bounds on sample size for implicit matrix trace estimators}.
+\emph{Found. Comput. Math.} 15, 1187--1212 (2015).
+\bibitem{higham} N. J. Higham.
+\href{https://doi.org/10.1137/1.9780898718027.ch3}{Accuracy and Stability of Numerical Algorithms}, 2nd ed., ch.~3. SIAM (2002).
+\bibitem{halko} N. Halko, P.-G. Martinsson and J. A. Tropp.
+\href{https://arxiv.org/abs/0909.4061}{Finding structure with randomness: probabilistic algorithms for constructing approximate matrix decompositions}.
+\emph{SIAM Rev.} 53, 217--288 (2011), \S4.3.
+\end{thebibliography}
+\end{document}
