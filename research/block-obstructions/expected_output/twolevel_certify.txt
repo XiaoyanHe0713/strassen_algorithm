@@ -1,0 +1,15 @@
+﻿quoted representative belongs to a failing class: True
+A [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]] B [[1, 0, 0, 0], [0, 1, 1, 0], [0, 1, 0, 1], [0, 0, 1, 1]]   <- quoted
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 662, 3: 194, 4: 8}; best route achieves 0.500000; labelled inputs in class: 2304
+A [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]] B [[1, 1, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 670, 3: 180, 4: 14}; best route achieves 0.500000; labelled inputs in class: 2304
+A [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]] B [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 639, 3: 204, 4: 21}; best route achieves 0.500000; labelled inputs in class: 2304
+A [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]] B [[1, 1, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 680, 3: 172, 4: 12}; best route achieves 0.500000; labelled inputs in class: 2304
+A [[0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 0, 0]] B [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 654, 3: 204, 4: 6}; best route achieves 0.500000; labelled inputs in class: 2304
+A [[0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 0, 0]] B [[1, 0, 0, 0], [0, 1, 1, 0], [0, 1, 0, 1], [0, 0, 1, 1]]
+   864 exact certificates, all cancel; lower bounds: min 1/2, max 1, lengths {2: 684, 3: 174, 4: 6}; best route achieves 0.500000; labelled inputs in class: 2304
+labelled two-level inputs with no zero-excess relabelling: 13824 of 4294967296 (0.00032%)
+quoted representative: lower-bound values over the 864 routes: {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}

@@ -1,0 +1,6 @@
+﻿A levels [[2, 0, 0, 0, 0, 0], [0, 2, 0, 0, 0, 0], [0, 0, 2, 0, 0, 0], [0, 0, 0, 2, 0, 0], [0, 0, 0, 0, 2, 0], [0, 0, 0, 0, 0, 2]]
+B levels [[1, 0, 1, 2, 0, 0], [2, 2, 0, 1, 0, 0], [1, 2, 2, 0, 0, 0], [1, 0, 2, 1, 1, 1], [2, 2, 0, 0, 2, 2], [0, 2, 1, 1, 2, 2]]
+all 864000 relabellings: smallest excess 0.500000 = 1/2 levels (0.2500 of the spread); relabellings with zero excess: 0; relabellings attaining the minimum: 2140
+   values among the 2,000 best relabellings: {'1/2': 2000}
+   distribution: median 1.6666666269302368 | largest 2.0
+   linear program on the 60 best and 240 random relabellings: largest disagreement with the Karp value 3.97e-08

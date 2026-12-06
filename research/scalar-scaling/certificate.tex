@@ -1,0 +1,38 @@
+\section{A path-free bound for arbitrary magnitude patterns}\label{sec:peak}
+Fix a recursion word. All nodes at one level use the same signed-unit bilinear scheme, and the scheme may change between levels. At a node, column \(t\) forms one left and one right linear combination of blocks, recursively multiplies them, and adds or subtracts the result into selected output blocks. The three coefficient tables are \(U,V,W\). The first term of each sum is copied or negated, each subsequent term is accumulated once, and the leaf is an ordinary dot product. Odd shapes are zero-padded to the required multiples and the answer is cropped. Assume exact input data in binary floating point, rounding to nearest with unit roundoff \(u=2^{-p}\), and no overflow or underflow affecting the calculation. A fused multiply-add at a classical leaf satisfies the same rounding-depth bound.
+
+\paragraph{Two evaluations of the same schedule.}
+For an output \(ij\), expand the arithmetic into signed occurrences of monomials \(a_{sh}b_{\ell v}\) without collecting equal terms. Denote this multiset of occurrences by \(\mathcal P_{ij}\). Distinct occurrences of the same monomial may cancel. Let \(B_{ij}\) be the sum of their absolute magnitudes and let \(T_{ij}\) be the base-two log of the largest one, with \(\log_2 0=-\infty\). To compute \(B\), use absolute inputs and replace each nonzero coefficient by \(+1\). To compute \(T\), use log-magnitudes and replace each block combination and output accumulation by a pointwise maximum. The classical leaf dot becomes
+\[
+     (L\star R)_{ij}=\max_h(L_{ih}+R_{hj}).
+\]
+Padding in log coordinates uses \(-\infty\). These rules follow by distributivity: maximum of a union takes the maximum of the individual peaks, and the peak of a Cartesian product of nonnegative monomials is the product of their peaks. The same induction with ordinary sums gives \(B\). All genuine dot-product terms occur because their collected coefficient is one.
+
+\begin{proposition}\label{prop:bound}
+Let \(b\) be the inner leaf dimension and \(z_l\) the output-block index at level \(l\) for entry \(ij\). At each level abbreviate the nonzero counts in column \(t\) of \(U,V\) by \(a_t,b_t\), and put \(S_z=\{t:W_{zt}\ne0\}\). Define
+\[
+ e_z=\sum_{t\in S_z} a_t b_t,\quad
+ j_z=|S_z|-1+\max_{t\in S_z}(a_t+b_t-2),\quad
+ N=b\prod_l e_{z_l},\quad H=b+\sum_l j_{z_l}.
+\]
+With \(\gamma_H=Hu/(1-Hu)\) and \(Hu<1\), the computed error satisfies
+\[
+  |\widehat c_{ij}-c_{ij}|\ \le\ \gamma_H B_{ij}\ \le\ \gamma_H N\,2^{T_{ij}}.
+\]
+\end{proposition}
+\begin{proof}
+The padded expansion has \(b\) occurrences at a leaf. A parent output receives \(a_tb_t\) copies of the child occurrence list for each \(t\in S_z\), proving the count by induction. A rounded binary addition scales its two incoming contributions by the same \(1+\delta\), \(|\delta|\le u\). Expanding a rounded product propagates the factors on both operands. A path acquires at most \(a_t-1\) factors in the left form, \(b_t-1\) in the right form, and \(|S_z|-1\) in reconstruction. The leaf contributes at most \(b\) factors from a multiplication and the additions on its way to the output. Linearity in the left and right input separately gives the same accounting through nested levels. Thus each signed occurrence is multiplied by a product of at most \(H\) such factors, which differs from one by at most \(\gamma_H\). Subtract the exact signed expansion and apply the triangle inequality. The second inequality bounds every occurrence by the peak, including the zero occurrences introduced by padding.
+\end{proof}
+
+\paragraph{What the gap measures.}
+For \(M_{ij}>0\) let \(D_{ij}=T_{ij}-\log_2 M_{ij}\). It measures excess magnitude relative to the largest genuine term. The componentwise error satisfies
+\[
+ \frac{|\widehat c_{ij}-c_{ij}|}{G_{ij}}\le \gamma_H N\,2^{D_{ij}}\frac{M_{ij}}{G_{ij}} .
+\]
+Relative error in the actual answer has the additional condition factor \(G_{ij}/|c_{ij}|\) when \(c_{ij}\ne0\). Signed cancellation can make this arbitrarily large even for the classical dot product, where \(D=0\). Conversely, integer inputs can give exact answers with \(D>0\). For \(M=0\), a finite \(T\) signals possible fill at a structural zero. The code and experiments report this case separately.
+
+\paragraph{Certification and cost.}
+The implementation streams one product at a time. Storage consists of current node inputs, output accumulators, and the active chain of child temporaries. There is no materialized list of product paths. For a fixed word, one peak evaluation visits the same product nodes as one execution; its leaves perform max-plus arithmetic and do not call ordinary GEMM. A gap needs the classical peak as well. Ranking eight routes requires evaluating eight candidates. The tighter unsigned bound can use a conventional nonnegative GEMM at each leaf. Both diagnostics are charged work.
+
+Floating \(\log_2\) and the ordinary floating evaluation of \(B\) give diagnostic values. The executable absolute certificate instead extracts \(\lceil\log_2|x|\rceil\) for each nonzero input by its binary exponent and a power-of-two test, and uses exact small-integer additions and maxima for the peak. It returns \(\gamma_H N2^{T^{\rm upper}}\) as a rational number. Flooring exponents in a separate classical peak likewise gives a rigorous lower bound for \(\log_2 M\). Tests compare the streamed evaluation with explicitly enumerated paths in two-level Strassen and mixed rectangular schedules, and check the rational bounds against exact product errors in both binary32 and binary64.
+

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.dll
+*.so
+*.dylib
+*.exe
+*.obj
+*.pdb
+*.lib
+.venv/
+/research/block-obstructions/paper/*.aux
+/research/block-obstructions/paper/*.log
+/research/block-obstructions/paper/*.out
+/research/block-obstructions/paper/*.synctex.gz

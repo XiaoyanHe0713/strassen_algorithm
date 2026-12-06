@@ -1,0 +1,206 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.89in,top=0.82in,bottom=0.85in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{172E43}
+\definecolor{teal}{HTML}{006C6B}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Where Strassen loses digits},pdfauthor={Graduate computational mathematics project}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.7em}
+\newcommand{\kicker}[1]{{\sffamily\small\color{teal}\bfseries #1}\par}
+\newcommand{\topic}[1]{{\Large\bfseries\color{ink}#1}\par\vspace{3pt}}
+\newcommand{\subtopic}[1]{\par\vspace{5pt}{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\captiontext}[1]{{\small #1}\par}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\begin{document}
+\kicker{GRADUATE COMPUTATIONAL MATHEMATICS \hfill NUMERICAL LINEAR ALGEBRA}
+\vspace{7pt}
+{\fontsize{32}{36}\selectfont\bfseries\color{ink}Where Strassen loses digits\par}
+\vspace{3pt}
+{\large Recursion depth, componentwise error, and power-of-two equilibration\par}
+\vspace{7pt}
+{\small A computational extension of Xiaoyan He's May 2023 undergraduate project.\\
+Prepared by the student-agent team, December 2026.}\par
+{\color{teal}\rule{\linewidth}{1pt}}
+\subtopic{A small block can inherit a large rounding error}
+In the original experiment, amplifying the bottom half of the rows of \(A\) and the right half of the columns of \(B\) left the exact upper-left block of \(AB\) unchanged. Its entries nevertheless showed some of the largest relative discrepancies between classical multiplication and Strassen's algorithm. What travels across the block boundary, and can a change of scale prevent it?
+
+The seven-product formula answers the first question. Its upper-left output combines large intermediate products of blocks on both sides of the boundary. Outside equilibration answers the second for an important family. It puts each nonzero row or column maximum into a common range, runs the \emph{same} Strassen computation, and restores each output's units. For exactly representable external powers of two, we prove that the balanced algorithm reproduces the scaled version of its answer on the original data.
+\subtopic{What the original \(100\times\) experiment measures}
+The table revisits the original two-band amplification from the report’s size-128 example with nine \(32\times32\) matrix pairs. Each value is the median over seeds of the largest entry error divided by its dot product's absolute term sum. The reference is the exact product of the stored floating-point inputs.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Method & Binary32 & Binary64\\ \midrule
+Classical GEMM & \(1.33\,10^{-7}\) & \(2.30\,10^{-16}\)\\
+Two Strassen levels & \(1.50\,10^{-3}\) & \(2.87\,10^{-12}\)\\
+Two levels with outside scaling & \(3.59\,10^{-7}\) & \(6.94\,10^{-16}\)\\ \bottomrule
+\end{tabular}
+\end{center}
+The same preprocessing leaves a different, internally imbalanced family vulnerable. At one Strassen level, a two-by-two example loses every digit of an entry even after outside scaling. In the timing study, single-threaded NumPy GEMM had the lowest median time at every tested size from 128 to 1024. Together these results identify when scaling addresses the error mechanism and how much the intervention costs in this implementation.
+
+\newpage
+\kicker{ALGORITHM}
+\topic{What changes in the graduate implementation?}
+The 2023 report compares classical and recursive multiplication, explores a leaf threshold of 32, and uses the entrywise discrepancy from a classical product to visualize error. The notebook times a loop-based baseline. The Python kernel stops at sizes 1 or 2 and pads at odd recursive nodes. We retain the seven products and their Python evaluation order, switch to optimized classical leaf products, and expose depth as an experimental variable. The report's two-band example and the Python script's three-band experiment motivate our two-band study.
+\subtopic{A fixed-depth kernel}
+For square \(n\times n\) inputs and depth \(d\), zero-pad once to
+\(N=2^d\lceil n/2^d\rceil\). Write \(A_{ij},B_{ij}\) for the four equal quadrants. At an internal node, form the following products recursively.
+\begin{align*}
+M_1&=(A_{11}+A_{22})(B_{11}+B_{22}),&
+M_2&=(A_{21}+A_{22})B_{11},\\
+M_3&=A_{11}(B_{12}-B_{22}),&
+M_4&=A_{22}(B_{21}-B_{11}),\\
+M_5&=(A_{11}+A_{12})B_{22},&
+M_6&=(A_{21}-A_{11})(B_{11}+B_{12}),\\
+M_7&=(A_{12}-A_{22})(B_{21}+B_{22}).&&
+\end{align*}
+Use \(C_{11}=((M_1+M_4)-M_5)+M_7,\ C_{12}=M_3+M_5,\ C_{21}=M_2+M_4\), and \(C_{22}=((M_1+M_3)-M_2)+M_6\). A leaf calls NumPy's \texttt{@} on two \(b\times b\) matrices with \(b=N/2^d\). Crop the result to the leading \(n\times n\) block. Expanding these four expressions in exact arithmetic gives ordinary block multiplication. The original code adds \(M_3\) before subtracting \(M_2\) in \(C_{22}\), whereas its report lists the opposite order. A regression test distinguishes the two orders in binary32.
+\subtopic{Counting multiplications and additions}
+There are \(7^d\) leaves. In the usual scalar model, they use \(7^db^3\) multiplications and \(7^db^2(b-1)\) additions. Each internal node combines blocks with 10 input additions/subtractions and 8 output additions/subtractions. The total number of non-leaf scalar additions is
+\[
+18\sum_{\ell=0}^{d-1}7^\ell(N/2^{\ell+1})^2
+=6N^2\big[(7/4)^d-1\big].
+\]
+For \(N=n\), the multiplication count falls by a factor \((7/8)^d\) relative to \(n^3\). Fixed depth leaves the asymptotic order cubic. Recursing to constant leaf size yields exponent \(\log_2 7\). A BLAS kernel can fuse a multiplication and an addition. These counts describe the mathematical schedule. Timings also include allocations, reads and writes, padding, and input and output checks.
+
+\newpage
+\kicker{ERROR ANALYSIS}
+\topic{Following an entry through the recursion}
+Write \(\|A\|_{\mx}=\max_{ij}|A_{ij}|\). Assume round-to-nearest arithmetic with unit roundoff \(u\), no overflow or underflow along the computation, and classical leaves with the usual dot-product model. Specifically, each of the \(b\) exact terms of a computed leaf dot product takes at most \(b\) factors of the form \(1+\delta\), with \(|\delta|\le u\). A conventional accumulation or fused multiply-add accumulation satisfies this hypothesis. The estimate below is conditional on the leaf model.
+\subtopic{A bound sensitive to quadrant position}
+Fix an output entry. At each division follow its position inside the selected output block. Let \(h\) count the selections of a diagonal quadrant (\(11\) or \(22\)) among the \(d\) levels. Put
+\[
+S=12^h4^{d-h},\qquad L=b+5h+2(d-h),\qquad \gamma_L=\frac{Lu}{1-Lu}.
+\]
+If \(Lu<1\), its computed value satisfies
+\[
+\boxed{\quad|\widehat C_{ij}-C_{ij}|\ \le\ bS\gamma_L\|A\|_{\mx}\|B\|_{\mx}.\quad}
+\]
+\textbf{Proof.} Expand the rounded expression into signed products of individual input entries. Delay every algebraic cancellation. In \(C_{11}\), the numbers of bilinear terms supplied by \(M_1,M_4,M_5,M_7\) are \(4,2,2,4\). The corresponding counts for \(C_{22}\) also sum to 12. Each term meets at most two input additions (one per operand) and three output additions. An off-diagonal quadrant uses two products with two terms apiece. Each term meets at most one input addition and one output addition.
+
+After the first choice, every selected subproduct contributes at the same local row and column as the output entry. Repeating the expansion therefore multiplies the term counts, giving at most \(bS\) terms including the leaf summation. Each term's coefficient acquires at most \(L\) rounding factors. The product of those factors differs from 1 by at most \(\gamma_L\), since \((1+u)^L\le 1/(1-Lu)\) and \((1-u)^L\ge 1-Lu\). With all coefficients unperturbed, the expression is exactly \(C_{ij}\). Summing absolute perturbations proves the claim. \(\square\)
+
+At depth two the nested diagonal-diagonal path has \(S=144\), a mixed path has \(S=48\), and an off-diagonal/off-diagonal path has \(S=16\). This predicts a spatial hierarchy in the \emph{upper envelope}. The actual sign and size of each rounding error depend on the data. Equal path counts across transposed positions permit different observed errors.
+
+The factors \(12,4,4,12\) agree with the stability vector in Ballard et al., Example 6. Their general theory also treats other fast bilinear algorithms. Here the explicit path length uses the binary additions in this implementation.
+
+\newpage
+\kicker{EQUILIBRATION}
+\topic{Which changes of scale can be undone exactly?}
+We use a power-of-two version of outside scaling (Ballard et al., Algorithm 1). Let \(r_i=\max_k|A_{ik}|\) and \(s_j=\max_k|B_{kj}|\). For nonzero maxima choose integers \(e_i,f_j\) so \(2^{-e_i}r_i,2^{-f_j}s_j\in[1/2,1)\). Set a zero maximum's exponent to zero. Compute with normalized operands \(A'_{ik}=2^{-e_i}A_{ik}\) and \(B'_{kj}=2^{-f_j}B_{kj}\). Restore entry \(ij\) by a single shift of \(e_i+f_j\). An exactly zero row of \(A\) or column of \(B\) receives an explicit zero before restoration. The code checks that each shifted nonzero value has a normal finite result. The leaf and block arithmetic can still round or underflow.
+
+The previous bound on normalized operands gives a local bound after restoration. For \(r_i s_j>0\), both normalized max norms are below 1 and \(2^{e_i}\le2r_i,\ 2^{f_j}\le2s_j\). In the stated arithmetic model,
+\[
+|\widehat C^{\,\mathrm{bal}}_{ij}-C_{ij}|\le 4b S\gamma_L\, r_i s_j .
+\]
+Replacing global input maxima by the maxima of the participating row and column protects small exterior scales. A row and column with large maxima in different inner positions may still have a very small dot product.
+\subtopic{Exact covariance for external powers of two}
+Let \(P,Q\) be positive diagonal matrices of integer powers of two. Write \(F_d\) for the balanced computation. For a fixed deterministic arithmetic schedule and exact, in-range shifts in both evaluations,
+\[
+F_d(PA,BQ)=P F_d(A,B)Q .
+\]
+Indeed a nonzero row scaled by \(2^t\) has normalization exponent \(e_i+t\), so its normalized entries are identical. The columns behave the same way. Both runs receive identical normalized operands, the same padding and the same recursion. The final exponent increases by the sum of the row and column shifts. Structural zero outputs remain zero. Thus the entry errors and their absolute dot-term sums scale by the same factors. A global Frobenius ratio can change as it reweights the entries.
+\subtopic{Two exact binary64 examples}
+\textbf{External imbalance.} Take \(q=2^{27}\), \(A=\left(\begin{smallmatrix}1&1\\0&q\end{smallmatrix}\right)\), \(B=\left(\begin{smallmatrix}1&0\\1&q\end{smallmatrix}\right)\). The exact \(C_{11}=2\). With one level, \(\fl((1+q)^2)=q^2+2q\) and \(\fl((1-q)(1+q))=-q^2\) in ties-to-even binary64. With \(M_4=0,\ M_5=2q\), recombination gives zero. Equilibration makes every nonzero entry of the two normalized operands \(1/2\). All operations and the restored product are exact.
+
+\textbf{Internal imbalance.} Let \(z=2^{-55}\), \(A=\left(\begin{smallmatrix}1&z\\1&z\end{smallmatrix}\right)\), \(B=\left(\begin{smallmatrix}z&z\\1&1\end{smallmatrix}\right)\). Every exact output entry is \(2z\), with two positive terms. In \(C_{12}\), the two products use \(\fl(z-1)=-1\) and \(\fl(1+z)=1\), giving zero. All outside maxima equal 1. Normalization shifts both matrices uniformly and gives the same zero after restoration. This binary instance follows the mechanism in Ballard et al., Example 10.
+
+\newpage
+\kicker{NUMERICAL EXPERIMENT}
+\topic{Measuring error against the represented inputs}
+For each of nine PCG64 seeds (7401--7409), draw two \(32\times32\) matrices \(X,Y\) with entries uniform on \([-1,1)\), then cast the same draws to binary32 and binary64. Let \(D\) have \(n/2\) diagonal entries 1 followed by \(n/2\) entries \(2^q\). Use \(q=0,4,8,12,16,20\), sharing the \(q=0\) control. Compare GEMM and raw or balanced Strassen at depths 1, 2, and 3. At this size the leaf lengths are respectively 16, 8, and 4. This yields 1,386 computations in the main sweep.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Outside scaling} uses \((DX,YD)\). Its exact product is \(D(XY)D\). The upper-left quadrant keeps its original magnitude.
+\item \emph{Reciprocal inner scaling} uses \((XD,D^{-1}Y)\). Each individual term in each exact dot product equals its original value. Strassen's input combinations mix the two scales before multiplying.
+\end{itemize}
+The \(100\times\) experiment on page 1 applies 100 to the second band, then evaluates the \emph{stored} inputs. Rounding during the initial multiplication by 100 is thereby excluded from the measured multiplication error.
+\subtopic{An exact dyadic oracle}
+For each matrix extract its entries as integer ratios and align them to a common power-of-two denominator. Multiply the integer numerators using Python's arbitrary-precision integer arithmetic. This yields both \(C=AB\) and \(H=|A||B|\) exactly. Align the computed floating-point output to the same grid before subtracting. Only the final ratios, square roots and summaries need floating-point conversion. Tests compare the oracle against scalar rational dot products and include a product with a residual below one binary64 ulp.
+\subtopic{Three ways to read an error}
+With \(E=\widehat C-C\), record
+\[
+\eta_{\max}=\max_{ij}\frac{|E_{ij}|}{H_{ij}},\qquad
+\rho_F=\frac{\|E\|_F}{\|C\|_F},\qquad
+\rho_{\max}=\max_{ij}\frac{|E_{ij}|}{|C_{ij}|}.
+\]
+Use \(0/0=0\) and positive numerator divided by zero \(=+\infty\). For \(C_{ij}\ne0\), output-relative error equals \((|E_{ij}|/H_{ij})\kappa_{ij}\), with \(\kappa_{ij}=H_{ij}/|C_{ij}|\). The latter measures cancellation in that dot product. Ordinary classical dot products satisfy \(|E_{ij}|\le\gamma_n H_{ij}\) in the standard model. Strassen may import errors from other rows and columns. The full-rank example on page 4 has \(\kappa_{11}=1\) and a relative error of one.
+
+The quantity \(\eta_{\max}\) measures dot-product-scaled forward error. Take maxima \emph{within} each matrix before summarizing \emph{across} seeds. The maximum retains rare damaged entries. \(\rho_F\) weights large entries strongly. The stored dataset also gives quadrant maxima and exact-entry counts so a reader can change the summary without rerunning the products.
+\newpage
+\kicker{RESULTS}
+\topic{External scaling disappears from the balanced curves}
+\begin{center}\includegraphics[width=0.93\linewidth]{results/accuracy_sweep.png}\end{center}
+\captiontext{\textbf{Figure 1.} Median of \(\eta_{\max}/u\) over nine paired seeds for GEMM and two Strassen levels. Unit roundoffs are \(2^{-24}\) and \(2^{-53}\). Markers have slight horizontal offsets to reveal coincident curves.}
+At \(q=12\) in binary64, the median outside error falls from \(4.39\,10^{-9}\) to \(6.37\,10^{-16}\) after balancing. Across the nine seeds the raw maxima range from \(2.87\,10^{-9}\) to \(6.16\,10^{-9}\), and the balanced maxima from \(4.54\,10^{-16}\) to \(9.14\,10^{-16}\). The same inputs give median Frobenius errors of \(3.74\,10^{-16}\) raw and \(5.53\,10^{-16}\) balanced. A normwise ranking would miss the loss of digits in the small block.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Outside, binary64, \(q=12\) & Depth 1 & Depth 2 & Depth 3\\\midrule
+Median \(\eta_{\max}\), raw & \(2.34\,10^{-9}\) & \(4.39\,10^{-9}\) & \(8.29\,10^{-9}\)\\
+Median \(\eta_{\max}\), balanced & \(3.79\,10^{-16}\) & \(6.37\,10^{-16}\) & \(1.34\,10^{-15}\)\\ \bottomrule
+\end{tabular}
+\end{center}
+The depth trend agrees with increasing recombination costs in the error bound. Its constants are worst-case estimates. At all three depths, all five positive exponents, both precisions and all seeds, 276,480 balanced entries matched the predicted externally shifted control bit for bit. For inner scaling at \(q=12\), the raw and balanced depth-two medians both equal \(1.40\,10^{-12}\) in binary64 and \(6.80\,10^{-4}\) in binary32. The exterior normalization leaves the troublesome internal imbalance in place.
+\newpage
+\kicker{RESULTS}
+\topic{Where the upper-left block loses accuracy}
+\begin{center}\includegraphics[width=0.99\linewidth]{results/accuracy_map.png}\end{center}
+\captiontext{\textbf{Figure 2.} Binary64, seed 7401, \(q=12\), two levels. Each pixel is \(\log_{10}(|E_{ij}|/(u H_{ij}))\), using the same color scale from \(-2\) to 8 in both panels. White lines mark the first split. The CSV retains unclipped values.}
+In the raw upper-left block, \(M_1\) and \(M_7\) both contain terms involving the two amplified blocks. Those terms can be of order \(2^{2q}\) and cancel during recombination. The exact upper-left block stays at its original scale. After equilibration both products are formed from bounded inputs, so the restoration multiplier for an upper-left entry depends only on its own row and column.
+
+For all 18 seed/precision pairs at \(q=12\), the worst raw depth-two error occurs in the upper-left quadrant. In Figure 2 its peak is \(3.95\,10^7u\). The three other quadrants peak at \(2.13u\), \(2.59u\), and \(2.28u\) in reading order. After balancing, the largest peak anywhere is \(5.68u\). Across the five positive exponents, fitting \(\log_2\eta_{\max}\) against \(q\) for each binary64 seed gives a median slope of 1.99 outside and 1.00 inside at depth two. The original report's \(m^2\) scale emerges as an empirical growth rate here. Exactly representable results can have zero error, so this rate supplies no universal lower bound.
+
+For these aligned halves, both products contributing to \(C_{12}\) carry the same factor \(2^q\) on their right operand. Both in \(C_{21}\) carry it on their left operand. Assume exact exterior shifts and the same conventional, scale-equivariant leaf schedule. Require every corresponding nonzero exact intermediate result, including leaf operations, to lie in the finite normal range in both the raw control and the scaled run, with no underflow or overflow. Then the raw off-diagonal blocks equal \(2^q\) times their control values. All 138,240 tested off-diagonal entries satisfied this identity bit for bit. This accounts for two largely quiet blocks in the map. The independently drawn factors impose no entrywise symmetry.
+\newpage
+\kicker{A FURTHER TEST}
+\topic{Does the placement of the large entries matter?}
+Keep the same nine input pairs, \(q=12\), binary64, and depth two. Keep exactly sixteen scale factors equal to \(2^{12}\) and sixteen equal to 1. Change only their positions in \(D\). In one pattern they alternate, beginning with 1. In another, select the sixteen amplified positions once without replacement (PCG64 seed 9851) and reuse them for all input pairs. The two experiments have the same scale contrast and band populations as the original aligned pattern.
+
+\subtopic{A prediction from the leaf width}
+Here there are four leaf rows of blocks, each of width \(b=8\). An alternating vector has period two, which divides eight. In particular the diagonal scaling restricted to \emph{each} group of eight rows is identical. The same holds for the columns.
+
+More generally, suppose the row and column exponent sequences each repeat every \(b\) positions, with \(n=N\). Corresponding rows in every left block addition carry the same factor, as do corresponding columns on the right. Inside a leaf, every dot-product term carries the same row factor times column factor. Output additions then combine equal scales. Assume exact exterior shifts, a fixed conventional schedule, and that every nonzero exact intermediate in both runs stays in the finite normal range, avoiding underflow and overflow. Correctly rounded operations then commute with the common power of two, so the entire raw result commutes with the exterior scaling. An irregular pattern can mix scales at the first split.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{Median \(\eta_{\max}\)}&\multicolumn{2}{c}{Entries differing from prediction}\\
+Pattern & Raw & Balanced & Raw & Balanced\\\midrule
+Alternating & \(6.37\,10^{-16}\) & \(6.37\,10^{-16}\) & 0 / 9,216 & 0 / 9,216\\
+Irregular & \(4.19\,10^{-9}\) & \(6.37\,10^{-16}\) & 5,831 / 9,216 & 0 / 9,216\\\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{\textbf{Table.} Each prediction scales the corresponding method's computed control by the known exterior factors. Counts compare bit patterns. Accuracy uses the independent exact product. Agreement with a control and agreement with exact arithmetic answer different questions.}
+In the irregular case, 928 upper-right and 920 lower-left raw entries differed from their scaled controls. Those are precisely the quadrants which obeyed covariance in every aligned trial. A matrix pair's overall dynamic range therefore misses an important feature. The index pattern determines which operands get mixed at each recursive level. Outside equilibration applies equally to all three arrangements.
+
+\textbf{Why the range condition matters.} In binary64 let only \(A_{11}=2^{-600}\) and \(B_{12}=2^{-480}\) be nonzero in two \(2\times2\) matrices. A raw depth-one product rounds \(C_{12}=2^{-1080}\) to zero. With \(D=\mathrm{diag}(1,2^{100})\), raw multiplication on \(DA,BD\) returns \(2^{-980}\) for that entry. All exterior shifts are exact. The unscaled leaf product underflows. In the balanced theorem on page 4, both runs share identical normalized inputs and consequently share any internal underflow. Its exact-shift hypotheses still apply.
+\newpage
+\kicker{PERFORMANCE AND REPRODUCIBILITY}
+\topic{What does stabilization cost?}
+On an Intel Core Ultra 9 386H running Windows 11, Python 3.12.10 and NumPy 2.5.4, we fixed OpenBLAS 0.3.34.106.0 to one thread and checked its active thread count. We timed the entire public call on dense binary64 inputs drawn once per size. Bare NumPy \texttt{A @ B} is the reference. Depth zero includes the public API's array validation. Each method receives two warm-up calls, then nine randomized-order paired rounds. At \(n\le256\) each measurement averages eight calls.
+\begin{center}\small
+\begin{tabular}{rrrrrrr}\toprule
+ & Bare GEMM & \multicolumn{5}{c}{Time relative to bare GEMM}\\
+\(n\) & ms & Depth 0 & Depth 1 & Depth 2 & Bal.\ 1 & Bal.\ 2\\\midrule
+128  & 0.076 & 1.14 & 1.83 & 4.52 & 5.51 & 8.11\\
+256  & 0.558 & 1.02 & 1.89 & 2.62 & 4.85 & 5.50\\
+511  & 4.789 & 1.05 & 1.90 & 2.81 & 3.78 & 4.55\\
+512  & 4.686 & 1.07 & 1.38 & 2.17 & 3.24 & 4.02\\
+768  & 28.29 & 1.06 & 1.56 & 1.91 & 2.74 & 3.16\\
+1024 & 65.10 & 1.05 & 1.36 & 1.81 & 2.36 & 2.78\\\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{\textbf{Table.} Median bare-GEMM time and median of nine within-round time ratios. A ratio above one means a longer runtime. For \(n=1024\) the interquartile ranges are [1.33, 1.41] for one level and [2.12, 2.41] for balanced depth one. Full trials and quartiles accompany the code.}
+At \(n=511\) recursive calls pad to 512 and crop back. Both were slower than at \(n=512\) in this run. The timing combines padding with other shape-dependent effects. No tested recursive method reached a median speedup. For these sizes the measured case for exterior scaling is recovering individual entries when using a Strassen kernel. The original notebook's crossover against a Python loop answers a different performance question.
+\subtopic{Reproduce the study}
+From the project directory, run \texttt{python -m unittest discover}, then \texttt{python accuracy.py} and \texttt{python timing.py}. See \texttt{README.md} for setup, alternate output directories, the oracle check and figure regeneration. The delivered data and PDF record this run. New timing samples will vary.
+\subtopic{Sources}
+{\small
+X. He (2023), \emph{Efficiency and Stability of Strassen Algorithm}. Original \href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/ec69f95db084cc531632e5dbce980f0ece6941d8}{report, Python kernel and notebook}, revision \texttt{ec69f95}.\\[3pt]
+V. Strassen (1969), \href{https://doi.org/10.1007/BF02165411}{\emph{Gaussian elimination is not optimal}}. Numerische Mathematik 13, 354--356.\\[3pt]
+G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz and O. Schwartz (2016), \emph{Improving the Numerical Stability of Fast Matrix Multiplication}. SIAM J. Matrix Anal. Appl. 37, 1382--1418. Algorithm 1, Examples 6, 8 and 10, and Proposition 9. \href{https://doi.org/10.1137/15M1032168}{doi:10.1137/15M1032168}.}
+\end{document}

@@ -1,0 +1,135 @@
+\section{Balancing all four scalar outputs}\label{sec:gauges}
+
+Fix a \(2\times2\) pair \(A,B\) with no zero entries. Write
+\(a_{ik}=\log_2|A_{ik}|\), \(b_{\ell j}=\log_2|B_{\ell j}|\), using
+indices \(0,1\) throughout this section. The classical peak at \(ij\) is
+\(m_{ij}=\max_k(a_{ik}+b_{kj})\). A diagonal change of scale adds \(r_i+t_k\)
+to \(a_{ik}\) and \(s_j-t_k\) to \(b_{kj}\), with \(r_i+s_j\) removed
+from output \(ij\). Thus the restored peak gap of a routed monomial
+\(A_{pk}B_{\ell q}\) at output \(ij\) is
+\begin{equation}
+ a_{pk}+b_{\ell q}-m_{ij}
+ +(r_p-r_i)+(s_q-s_j)+(t_k-t_\ell).
+\label{eq:gaugegap}
+\end{equation}
+The peak gap of a computation is the maximum over all such paths. Every
+classical monomial occurs with total signed coefficient one, so the maximum
+gap is at least zero. We allow a simultaneous relabeling of the rows,
+contracted indices and columns, then undo the output relabeling.
+
+\begin{theorem}\label{thm:four}
+For every such \(A,B\), real diagonal gauges and one of four Strassen
+coordinate choices attain peak gap zero simultaneously at all four outputs.
+The four choices interchange rows or columns independently and leave the
+contracted coordinate order fixed. Rounding three gauge differences to integers
+gives a peak gap of at most one bit. When all input magnitudes are powers
+of two, the construction has integer exponents and achieves zero gap.
+
+\end{theorem}
+\begin{proof}
+Let \(t_0=0,\ t_1=t\), and define thresholds
+\[
+ x_i=a_{i0}-a_{i1},\qquad y_j=b_{1j}-b_{0j}.
+\]
+The greatest element of the adjusted \(A\)-row is at index \(0\) whenever
+\(t\le x_i\). The greatest element of the adjusted \(B\)-column is at
+index \(0\) whenever \(t\ge y_j\). Ties admit both indices. Whichever
+\(t\) we choose, subtract the maximum of each adjusted row and column using
+the exterior gauges. All log magnitudes are then at most zero, with at least
+one zero in each row of \(A\) and each column of \(B\).
+
+Consider the intervals with endpoints \(\min x_i,\max x_i\) and
+\(\min y_j,\max y_j\). If \(\max x_i<\min y_j\), choose
+\(t=\max x_i\). Index \(1\) attains every row and column maximum.
+If \(\max y_j<\min x_i\), choose \(t=\max y_j\). Index \(0\) attains
+every maximum. In either case the classical peak is zero everywhere on
+the normalized operands, and all routed paths are at most zero.
+
+For intersecting intervals, take \(t=\max(\min x_i,\min y_j)\). Reorder
+the rows by increasing \(x_i\) and columns by decreasing \(y_j\).
+Now \(A_{01},A_{10},B_{01},B_{10}\) all have normalized magnitude one.
+Each diagonal output contains a genuine unit-magnitude product, bounding
+all paths there. In the Strassen expression for output \(01\), expansion
+gives the two classical terms plus two copies, of opposite signs, of
+\(A_{00}B_{11}\). Each of its factors is a smaller member of its respective
+row or column, so its magnitude is bounded by each genuine term.
+For output \(10\) the extra monomial is \(A_{11}B_{00}\), with the same
+property. Thus every path in every output has magnitude at most that
+output's classical peak product. Equality with the greatest genuine
+product gives zero gap.
+
+Only the differences \(r_1-r_0,\ s_1-s_0,\ t_1-t_0\) occur in
+\eqref{eq:gaugegap}. Each has coefficient in \(\{-1,0,1\}\), and at most two are nonzero in any one of the 32 occurrences. Indeed, the off-diagonal extra terms change only the inner index. At a diagonal output, any path changing both exterior indices uses the opposite diagonal pair with matched inner indices. Equivalently, counting paths by the number of nonzero coefficients gives \(8,12,12,0\) at counts \(0,1,2,3\). Coordinate relabeling preserves these counts. Rounding the three differences to nearest integers therefore changes any path gap by at most one bit.
+For power-of-two magnitudes, every threshold, the chosen interval endpoint,
+and all the selected maxima in log coordinates are integers. \end{proof}
+
+\paragraph{Componentwise forward error.}
+Suppose the binary shifts are exact and the rounded operations satisfy the
+usual relative-error model. For one scalar Strassen level with the stated
+summation order, an output has at most 12 signed paths and each encounters at
+most six rounded operations. With \(\gamma_6=6u/(1-6u)\), the pathwise
+forward bound and the theorem give
+\[
+ |\widehat C_{ij}-C_{ij}|
+ \ \le\ 24\gamma_6\max_k|A_{ik}B_{kj}|
+ \ \le\ 24\gamma_6 (|A||B|)_{ij}.
+\]
+The peak factor two reduces to one for power-of-two input magnitudes. Two is the supremum for this particular selector with ties retaining the original order. Take \(A=\left(\begin{smallmatrix}1&1\\v&v\end{smallmatrix}\right)\), \(B=\left(\begin{smallmatrix}1&v\\1&v\end{smallmatrix}\right)\), and \(1<v<\sqrt{2}\). Both exterior differences round from \(-\log_2 v\) to zero. The top-left reconstruction receives \(A_{11}B_{11}=v^2\) although \(M_{00}=1\). As \(v\) approaches \(\sqrt 2\) from below the ratio approaches two; binary rationals suffice across increasing precisions. This sharpness concerns the routed peak.
+When cancellation makes \(C_{ij}\) small, a bound relative to \(|C_{ij}|\)
+also carries the condition number \((|A||B|)_{ij}/|C_{ij}|\).
+The proof concerns a single scalar level. Seven multiplications counts the
+Strassen core. The selector spends additional work comparing and scaling
+input magnitudes.
+
+\paragraph{What the implementation compares.}
+\texttt{select\_gauge} represents each nonzero stored magnitude as an exact
+fraction. It compares \(2^{x_i}=|A_{i0}|/|A_{i1}|\) and
+\(2^{y_j}=|B_{1j}|/|B_{0j}|\) to determine the interval order and select
+\(2^t\). It obtains the two exterior ratios from the exact row and column
+maxima after this inner scaling. For any of these three ratios \(v\),
+integer bit lengths and comparison against a power of two determine
+\(e=\lfloor\log_2 v\rfloor\). Comparing \(v^2\) with \(2^{2e+1}\) then
+chooses the nearer integer exponent. Equality at this midpoint is impossible
+for a positive rational \(v\). A common integer exponent on each input
+centers the operands within the normal range when feasible and cancels
+on restoration. Centering protects the scaled inputs; an intermediate can still be outside the normal range even when a different centering would succeed. The scalar routines check each operation and may reject such inputs. The computation uses signed binary shifts and the original
+working precision. The bound assumes no range exceptions along the path.
+
+\paragraph{Checking restricted coordinate choices.}
+For a fixed coordinate route, the ideal peak gap is also the minimum
+of \(g\) subject to \eqref{eq:gaugegap} being at most \(g\) for every
+signed-unit path. Fixing \(r_0=s_0=t_0=0\) leaves three free differences
+and \(g\). We generated all 32 inequalities from the three integer
+coefficient tables, including opposite signs that cancel only after
+recombination. At the two off-diagonal outputs of the unpermuted scheme,
+put \(G=a_{00}+b_{11}-m_{01}\) and \(F=a_{11}+b_{00}-m_{10}\).
+The objective there is \(\max(0,G-t,F+t)\). Equalizing the last two
+terms gives \(\max(0,(G+F)/2)\). Exchanging the contracted indices
+exchanges which ghost products enter the same calculation.
+
+For a four-output counterexample to the two inner choices, take logarithms
+\[
+ a=\begin{pmatrix}0&0\\0&1\end{pmatrix},\qquad
+ b=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+The classical diagonal peaks are \(m_{00}=0\), \(m_{11}=1\).
+In the unpermuted route, the product \(A_{00}B_{01}\) is routed to \(11\)
+and \(A_{11}B_{10}\) is routed to \(00\). The constraints include
+\(g\ge-r_1\) and \(g\ge1+r_1\). For the contracted interchange, the
+corresponding constraints, from \(A_{11}B_{10}\) at \(11\) and
+\(A_{00}B_{01}\) at \(00\), are \(g\ge-s_1\) and \(g\ge1+s_1\).
+Both routes thus cost at least \(1/2\) bit. Substitution in the 32
+constraints attains equality at
+\((r_1,s_1,t_1)=(-1/2,0,0)\) and \((0,-1/2,0)\), respectively.
+Multiplying both exponent matrices by a positive \(h\) multiplies these
+optimal gaps by \(h\), by homogeneity of the constraints.
+The constructive route instead interchanges the two rows, uses
+\((r_1,s_1,t_1)=(0,0,-1)\), and attains zero gap.
+
+An independent linear-programming check covered all 256 pairs of binary
+exponent masks and 64 seeded pairs of integer exponent matrices from
+\([-12,12]\). It recovered the two-output formula for each inner choice.
+Among the 320 all-output tests, 51 had positive optimal gap for both inner
+choices. All 320 attained zero with the constructed route and its gauges,
+verified by substituting into every path inequality.
+

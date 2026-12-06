@@ -1,0 +1,4 @@
+﻿Winograd form, n=1: reproduces the exact product symbolically: True
+Winograd form, n=2: reproduces the exact product symbolically: True
+certified example under the Winograd form, all 864 routes: smallest optimal gap 0.500000, largest 3.000000, routes with zero gap: 0
+Winograd gauge coefficients are not a network matrix: not a network matrix

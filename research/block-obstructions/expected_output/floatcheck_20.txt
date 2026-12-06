@@ -1,0 +1,6 @@
+﻿draw 0: classical eta 9.49e-17 | Strassen over all 864 routes x 8 scalings: best 4.53e-11 (route 779, certified gap 1.00 L), median 0.0611, worst 273 | after 6000 extra random scalings on the 20 best routes: 4.53e-11 | overflowed runs 0
+draw 1: classical eta 1.16e-16 | Strassen over all 864 routes x 8 scalings: best 1.58e-11 (route 743, certified gap 1.00 L), median 0.0765, worst 339 | after 6000 extra random scalings on the 20 best routes: 1.58e-11 | overflowed runs 0
+draw 2: classical eta 1.13e-16 | Strassen over all 864 routes x 8 scalings: best 5.03e-11 (route 146, certified gap 1.00 L), median 0.0662, worst 426 | after 6000 extra random scalings on the 20 best routes: 5.03e-11 | overflowed runs 0
+draw 3: classical eta 1.14e-16 | Strassen over all 864 routes x 8 scalings: best 2.95e-11 (route 578, certified gap 1.00 L), median 0.0488, worst 312 | after 6000 extra random scalings on the 20 best routes: 2.31e-11 | overflowed runs 0
+draw 4: classical eta 1.08e-16 | Strassen over all 864 routes x 8 scalings: best 5.14e-12 (route 110, certified gap 1.00 L), median 0.0711, worst 1.35e+03 | after 6000 extra random scalings on the 20 best routes: 5.14e-12 | overflowed runs 0
+L = 20 bits: classical worst 1.16e-16; best Strassen result found on any draw 5.14e-12; on every draw the best route still had eta >= 5.14e-12

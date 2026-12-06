@@ -1,0 +1,32 @@
+{
+  "cpu": "Intel(R) Core(TM) Ultra 9 386H",
+  "logical_cpus": 16,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "numpy": "2.5.4",
+  "threadpoolctl": "3.6.0",
+  "pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ],
+  "dtype": "float64",
+  "seed": 30731,
+  "sizes": [
+    128,
+    256,
+    511,
+    512,
+    768,
+    1024
+  ],
+  "timed_rounds": 9,
+  "warmup_calls_per_method": 2,
+  "clock": "perf_counter_ns"
+}

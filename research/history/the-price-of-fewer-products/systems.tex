@@ -1,0 +1,114 @@
+\section{From arithmetic counts to measured time}
+\label{sec:systems}
+
+We implemented a second evaluator in C11 to test whether an order chosen by the
+addition count also minimizes elapsed time. It reads the same certified
+coefficient tables. In depth-first order it forms each pair of operands, calls
+the next level, and scatters the signed product to its output blocks. A positive
+singleton operand is a strided view of its source block. Two-term sums and
+differences use one pass, and longer forms accumulate the remaining terms in
+order. Each output block is overwritten on its first contribution. Leaves call
+the same OpenBLAS binary64 GEMM as the direct comparator through a C function
+pointer. This leaves BLAS free to pack its inputs internally. The implementation
+performs the bilinear additions outside that packing operation.
+
+\paragraph{Memory and correctness.}
+Write $(m_j,k_j,n_j)$ for the child shape at level $j$ after root padding.
+One reusable arena holds the left operand, right operand and product for a
+single active node at each level. Its exact reservation in bytes is
+\[
+  8\sum_{j=1}^d(m_jk_j+k_jn_j+m_jn_j).
+\]
+It reserves all three buffers even on visits that can use a view. Padding an
+input or output adds one full dense buffer of its padded shape. These counts
+exclude the caller's inputs and result, small descriptors, the recursion stack
+and OpenBLAS's own storage. For shape $(384,768,192)$, the six permutations
+use between $905{,}216$ and $1{,}077{,}248$ arena bytes. For
+$(385,769,193)$, $\mathsf{ABC}$ pads to $(396,780,204)$ and needs
+$1{,}133{,}368$ arena bytes and $4{,}390{,}272$ padding bytes.
+All 54 combinations of 18 words and three test shapes gave the exact integer
+product on small integer entries. A second call through each prepared evaluator,
+after replacing both inputs with normal variates, differed from direct GEMM
+by at most $1.23\times10^{-16}$ in
+$\|C-C_{\rm GEMM}\|_F/(\|A\|_F\|B\|_F)$. The corresponding maximum against the
+separate NumPy mixed evaluator was $1.34\times10^{-16}$.
+
+\paragraph{Timing protocol.}
+We pinned the process to Windows logical CPU 0 of an Intel Core Ultra 9 386H
+and verified that OpenBLAS 0.3.34.106.0 used one thread. The code was compiled
+with Zig 0.13.0's C compiler at \texttt{-O3 -mavx2}. NumPy 2.5.4 supplied the
+BLAS library. Within each shape, all methods used the same independent
+standard-normal inputs. Bare CBLAS, NumPy's \texttt{matmul(out=C)} and native
+words shared a preallocated output. Each method received one validation call
+and a randomized warm-up batch before nine rounds with a fresh order each
+round. This gave four untimed calls at $192^3$ and two elsewhere. The $192^3$ case averaged
+three calls per timed observation. Other observations timed a single call.
+Preparing the descriptor, allocating the arena and clearing persistent padding
+fringes were outside the clock. Every call included copying the input interiors
+and cropping the result whenever padding required those operations. The Python
+reference allocated its ordinary temporaries and return value inside each call.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{results/timings_figure.png}
+\caption{Medians and interquartile ranges of ratios computed \emph{within} each
+of nine randomized rounds. In (a) points above one beat bare single-thread
+GEMM. In (b) points to the left of one beat $\mathsf{ABC}$ for the stated
+$(m,k,n)$. Diamonds mark the minimum-addition permutation for each shape.}
+\label{fig:systems_timing}
+\end{figure}
+
+\paragraph{When did the reduced rank pay off?}
+At $768^3$ the median paired GEMM-to-$\mathsf{SS}$ ratio was $0.956$.
+At $1536^3$ it reached $0.998$. At $3072^3$, direct GEMM took 923.2\,ms
+and $\mathsf{SS}$ took 828.2\,ms (separate medians). The paired speedup was
+$1.115$ with interquartile range $[1.107,1.133]$ and $\mathsf{SS}$ won all
+nine rounds. A single $\mathsf S$ or $\mathsf L$ reached paired speedups of
+$1.075$ and $1.074$ at that size. The eight-product classical control
+$\mathsf K$ took 945.4\,ms. The two-level $\mathsf{SS}$ arena cost
+67.5\,MiB. These size trends are conditional on this processor, BLAS, input
+layout and finite set of methods. At $192^3$, moving the entire
+$\mathsf{ABC}$ recursion from the NumPy evaluator to C reduced median time from
+7.029 to 0.617\,ms, yet a single direct GEMM still took only 0.256\,ms.
+
+\paragraph{Does the arithmetic optimum predict the fastest permutation?}
+At $768^3$ all six permutations have 1,331 leaves, 17,620,992 linear additions
+and an arena of exactly 3,375,104 bytes. Median times ranged from 18.47 to
+19.11\,ms, compared with 14.45\,ms for one GEMM. On
+$(192,384,768)$, $\mathsf{ABC}$ achieved both the smallest count and the
+smallest measured median. A different pair on that shape reversed its
+arithmetic ranking. $\mathsf{CBA}$ performed $5{,}063{,}168$ linear
+additions and $\mathsf{ACB}$ performed $4{,}914{,}688$, with identical leaf
+dimensions and counts. The higher-count $\mathsf{CBA}$ won nine of nine
+rounds with a median paired time ratio of $0.919$. The second and eighth
+ordered ratios were 0.887 and 0.944. Under independent continuous paired
+observations these order statistics give a 96.1\% pointwise interval for the
+population median. The comparison was selected after inspecting the 15 pairs
+and carries no simultaneous coverage guarantee. The separate two-method
+replication below found a median ratio of 1.00006 on the same shape.
+
+On $(384,768,192)$ the minimum-count $\mathsf{BCA}$ used $4{,}194{,}304$
+additions and took 3.403\,ms, while the maximum-count $\mathsf{ACB}$ used
+$4{,}455{,}424$ and took 3.357\,ms. Their paired time ratio
+$T_{\mathsf{BCA}}/T_{\mathsf{ACB}}$ was 1.014 with pointwise interval
+$[0.989,1.050]$. The experiment cannot resolve that small difference. On the
+neighboring odd shape the median time for $\mathsf{ABC}$ increased from
+3.405 to 4.514\,ms, whereas direct GEMM increased from 1.825 to 1.861\,ms.
+The odd case changed the leaf sizes and added copying, so it measures their
+combined effect. The arithmetic model counts elements combined. Strides,
+copies, packing and cache behavior can differ at the same count, and the
+timings do not isolate the contribution of any one of them.
+
+\paragraph{Independent two-method replication.}
+During independent review the compiled implementation was rebuilt from source.
+A second run on the same core used new inputs, seed 1357911, one untimed
+validation per method, and fresh random order within each two-method round.
+At \(3072^3\) the two-level Strassen result replicated: DGEMM and SS had
+medians 930.4 and 817.0 ms, respectively, and the median paired speedup
+was \(1.133\times\) with interquartile range [1.119, 1.145] and seven wins
+in seven rounds. In the wide rectangular case the selected ACB/CBA ordering
+did not replicate. Over 23 rounds the median \(T_{\mathsf{CBA}}/T_{\mathsf{ACB}}\)
+was 1.00006, with interquartile range [0.986, 1.035] and 11 CBA wins.
+Thus the initially observed inversion describes the archived many-method
+run. The two runs support no repeatable choice between those two orders on
+this shape.

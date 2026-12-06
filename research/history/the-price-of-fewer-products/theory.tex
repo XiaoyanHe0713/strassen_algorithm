@@ -1,0 +1,319 @@
+\section{From a block identity to a recursion schedule}
+\label{sec:wordmodel}
+
+Suppose the left input has $p$ block rows and $q$ block columns, and the
+right input has $q$ block rows and $r$ block columns. Write $X_{ij}$,
+$Y_{jk}$ and $Z_{ik}$ for their blocks and those of the product.
+A bilinear algorithm with $\rho$ products specifies three coefficient
+tables $U,V,W$ with $pq,qr,pr$ rows respectively and $\rho$ columns each.
+Index each table's blocks in row-major order, starting at zero. Product
+$t$ and output block $(a,b)$ are
+\[
+ P_t=\left(\sum_{ij} U_{ij,t}X_{ij}\right)
+     \left(\sum_{hk} V_{hk,t}Y_{hk}\right),
+ \qquad Z_{ab}=\sum_t W_{ab,t}P_t .
+\]
+Expanding and collecting $X_{ij}Y_{hk}$ gives the exact certificate
+\begin{equation}
+ \sum_t U_{ij,t}V_{hk,t}W_{ab,t}
+   ={\bf1}_{i=a}{\bf1}_{j=h}{\bf1}_{k=b}.
+ \label{eq:wordtensor}
+\end{equation}
+Necessity follows by using a single matrix unit in each input. Sufficiency
+holds even for matrix-valued blocks because every left factor precedes
+its right factor. The three-index array on the right is the matrix
+multiplication tensor. Each product column contributes one outer product
+on the left, so $\rho$ is an upper bound on its tensor rank. We report
+the product count of each supplied identity.
+
+For example, write $\mathsf{ABC}$ for a root using $\mathsf A$, all its
+children using $\mathsf B$, and all grandchildren using $\mathsf C$.
+This is a uniform, level-dependent schedule. Substitution multiplies the
+coefficients along each path, which gives Kronecker products of the three
+tables up to the row permutations that convert hierarchical block digits
+to ordinary matrix coordinates. The coefficient representation, its
+composition, and practical shape-dependent kernels are developed by
+\href{https://arxiv.org/abs/1611.01120}{Huang, Rice, Matthews and van de Geijn}
+and \href{https://arxiv.org/abs/1409.2908}{Benson and Ballard}.
+
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Code and supplied identity & $(p,q,r)$ & $\rho$ & $(a_U,a_V,a_W)$\\
+\hline
+$\mathsf S$, Strassen & $(2,2,2)$ & 7  & $(5,5,8)$\\
+$\mathsf A$, rotation & $(2,2,3)$ & 11 & $(5,5,10)$\\
+$\mathsf B$, Madan & $(2,3,2)$ & 11 & $(5,5,12)$\\
+$\mathsf C$, rotation & $(3,2,2)$ & 11 & $(5,5,10)$\\
+$\mathsf L$, Smirnov & $(3,3,3)$ & 23 & $(26,22,36)$\\
+$\mathsf K$, classical & $(2,2,2)$ & 8 & $(0,0,4)$\\
+\hline
+\end{tabular}
+\end{center}
+Here $a_U$ sums the column support sizes of $U$ minus one per
+nonempty column. Define $a_V$ the same way and $a_W$ using the
+\emph{rows} of $W$. With entries in $\{-1,0,1\}$ these are precisely the
+binary additions or subtractions when each signed linear combination is
+formed directly. The first signed term initializes its destination.
+Copies, unary sign changes and common subexpression reuse have distinct
+costs outside this count. The first five rows use the
+\href{https://github.com/flame/fmm-gen/tree/3095b2371d9bff44db185d33b72d9dbbe5f4e4d7/meta/algorithms}{archived coefficient corpus}
+and cyclic permutations of the trilinear form
+$\operatorname{tr}(XYZ)=\operatorname{tr}(YZX)$. In this rotation the new
+tables come from $V,W,U$ with the output-input transposes dictated by the trace.
+
+\subsection{What the multiset determines}
+For a word $s_1\cdots s_d$ let $P_j,Q_j,H_j,R_j$ be the products of
+the first $j$ values of $p,q,r,\rho$, respectively, with empty products
+equal to one. For a requested shape $(M_0,K_0,N_0)$, pad the three
+dimensions separately to
+\[
+ (M,K,N)=
+ (P_d\lceil M_0/P_d\rceil,\ Q_d\lceil K_0/Q_d\rceil,\
+ H_d\lceil N_0/H_d\rceil).
+\]
+At depth $j$ there are $R_j$ multiplications of shape
+$(m_j,k_j,n_j)=(M/P_j,K/Q_j,N/H_j)$. All permutations have the same
+padded shape, $R_d$ leaves and leaf shape. With classical leaf dot
+products initialized by their first product, the exact scalar counts at
+the leaves are
+\begin{equation}
+ N_{\times}=R_dm_dk_dn_d,\qquad
+ N_{+,\mathrm{leaf}}=R_dm_dn_d(k_d-1).
+ \label{eq:wordleaf}
+\end{equation}
+Padding uses zeros, and the schedule evaluates operations involving them.
+These expressions allow odd input sizes and treat a fused multiply-add
+as its algebraic constituents.
+
+\paragraph{Periodic versus shallow recursion.}
+Take input shape $(P_d^t,Q_d^t,H_d^t)$ and repeat a fixed word $t$ times
+down to scalar leaves. It uses exactly $R_d^t$
+multiplications. Let $\sigma=\max(P_dQ_d,Q_dH_d,P_dH_d)$.
+All linear work in a single pass through the fixed word is bounded by
+a constant times the sum of the three parent matrix areas. Across passes
+the total is therefore
+$O(\sum_{j=0}^{t-1}R_d^j\sigma^{t-j})$.
+For each supplied nonempty word $R_d>\sigma$, so the full arithmetic is
+$\Theta(R_d^t)$. If a different construction has $R_d=\sigma$, that
+estimate instead gives an upper bound $O(tR_d^t)$.
+Along this rectangular shape ray, writing $m=P_d^t$ gives dimensions
+$(m,m^{\log_{P_d}Q_d},m^{\log_{P_d}H_d})$ and exponent
+$\log_{P_d}R_d$ in $m$. A single $\mathsf B$ has shape ray
+$(m,m^{\log_2 3},m)$ and exponent $\log_2 11$ on that ray.
+For a square macro-step $P_d=Q_d=H_d=b$ the exponent is $\log_bR_d$.
+Thus $\mathsf{ABC}$ partitions each index into $12$ parts and uses
+$11^3=1331$ products in place of $12^3=1728$, giving
+$\log_{12}(1331)\simeq2.89495$. Repeated $\mathsf S$ and $\mathsf L$
+give $\log_2 7\simeq2.80735$ and $\log_3 23\simeq2.85405$. These are
+exponents achieved by the specified constructions.
+
+For a square kernel $(b,b,b)$ with $b^2<\rho\le b^3$, take $n$ to be a
+power of $b$ and stop after $\ell\le\log_b n$ levels. The leaf
+multiplications alone number $n^3(\rho/b^3)^\ell$. The cumulative
+linear work is $O(n^2(\rho/b^2)^\ell)$ by a geometric sum. Dividing this
+bound by the leaf multiplications gives $O(b^\ell/n)=O(1)$.
+Consequently a fixed $\ell$ leaves the cubic exponent, whereas
+$\ell=\lfloor\alpha\log_b n\rfloor$ for $0\le\alpha\le1$ gives exponent
+\begin{equation}
+ 3-\alpha(3-\log_b\rho).
+ \label{eq:wordpartial}
+\end{equation}
+Even the one-level crossover depends on additions. With a single
+$\mathsf S$ and even $n$, the unweighted sum of multiplications and
+additions is $7n^3/4+11n^2/4$. The classical count is $2n^3-n^2$,
+so the first even $n$ with an arithmetic saving is $16$. Time depends
+also on leaf kernels and memory transfers.
+
+\section{An exact ordering problem}
+\label{sec:wordorder}
+Fix the multiset, the physical shape and nonnegative weights
+$\lambda=(\lambda_U,\lambda_V,\lambda_W)$. Consider the linear
+addition objective $F=\lambda_U L_U+\lambda_V L_V+\lambda_W L_W$.
+The exact vector of three scalar addition counts at level $j$ is
+\begin{equation}
+ \Delta_j=R_{j-1}\big(
+   a_U(s_j)m_jk_j,\ a_V(s_j)k_jn_j,\ a_W(s_j)m_jn_j
+ \big),\qquad (L_U,L_V,L_W)=\sum_{j=1}^d\Delta_j .
+ \label{eq:wordcost}
+\end{equation}
+Each block addition visits the indicated child block area at each parent
+node. This proves the formula and explains the effect of a permutation.
+It changes the intermediate rectangles and the number of nodes at those
+levels. Streaming implementations can use these counts to model the
+volume processed by arithmetic sweeps. Actual memory traffic also
+depends on initialization, reuse, packing and cache behavior.
+
+\paragraph{Adjacent interchange.}
+For channel $X=U,V,W$ let $d_{sX}=pq,qr,pr$ respectively for scheme $s$,
+$b_{sX}=a_X(s)/d_{sX}$, and $g_{sX}=\rho_s/d_{sX}$. If $E_X$ is the
+number of parent nodes times their channel-$X$ area before two adjacent
+letters, then $s$ costs $E_X b_{sX}$ and sends $E_X$ to $E_Xg_{sX}$.
+Hence replacing $ts$ by $st$ changes the weighted total by
+\[
+  F(st)-F(ts)=\sum_X\lambda_X E_X
+       \big[b_{sX}(1-g_{tX})-b_{tX}(1-g_{sX})\big].
+\]
+The rest of the schedule has the same state after either pair. This gives
+an exact local tie criterion. Channelwise zero brackets imply a tie for
+all shapes and weights, while cancellation can also give a particular
+shape a tie. On a $4$-by-$4$ square, $\mathsf{SK}$ costs
+$(20,20,60)$ additions and $\mathsf{KS}$ costs $(40,40,80)$.
+Both have 56 scalar products.
+
+\paragraph{Dynamic program for the six schemes.}
+Let $\nu$ be the target multiplicity vector, and let $x_s$ count how many
+times each letter $s$ has already been used. The products $P,Q,H,R$ at a
+prefix depend only on $x$. Thus $\Delta(x,s)$ from
+\eqref{eq:wordcost} is the same for every prefix reaching $x$. The
+minimum additional cost $D(x)$ satisfies
+\begin{equation}
+ D(\nu)=0,\qquad
+ D(x)=\min_{s:\,x_s<\nu_s}
+ \big\{\lambda\cdot\Delta(x,s)+D(x+e_s)\big\}.
+ \label{eq:worddp}
+\end{equation}
+Every completion has a unique first remaining letter. Removing it gives
+a feasible subproblem, and appending an optimal subproblem solution to
+that letter attains the displayed value. Induction on the number of
+remaining levels proves optimality. Replacing the minimum by a maximum
+gives the largest attainable cost. Adding the number of optimal suffixes
+over tied choices counts distinct optimal words, since those suffix
+classes have different first letters. There are
+$\prod_s(\nu_s+1)$ states and at most as many outgoing transitions per
+state as there are distinct codes. Recording a chosen transition
+reconstructs a witness. This optimizes order for a fixed multiset, fixed
+kernel tables and fixed direct evaluation rule.
+
+\subsection{A closed-form ordering rule for three rotations}
+\label{sec:rotationproof}
+The tables for each of $\mathsf A,\mathsf B,\mathsf C$ have exactly
+16 nonzeros \emph{each} in $U,V,W$. This numerical symmetry allows a
+sharper result. For a prefix of length $j$ let $(a_j,b_j,c_j)$ be its
+letter counts. Write $E_U(j),E_V(j),E_W(j)$ for the total areas
+$R_jm_jk_j,R_jk_jn_j,R_jm_jn_j$. Then
+\[
+\begin{split}
+ E_U(j)&=MK(11/6)^j(3/2)^{a_j},\\
+ E_W(j)&=MN(11/6)^j(3/2)^{b_j},\\
+ E_V(j)&=KN(11/6)^j(3/2)^{c_j}.
+\end{split}
+\]
+For example, the left-input partition area is $4$ for $\mathsf A$ and
+$6$ for either other letter. Since each decomposition uses 11 products, both input
+contributions at step $j$ are $(5/11)E_X(j)$. The output contribution is
+$(16-pr)E_W(j)/11=(5/11)E_W(j)+E_W(j)-E_W(j-1)$.
+Summing telescopes to
+\begin{equation}
+ F=\lambda_W[E_W(d)-E_W(0)]
+   +\frac{5}{11}\sum_{j=1}^d(11/6)^j
+    \left(v_A z^{a_j}+v_B z^{b_j}+v_C z^{c_j}\right),
+ \quad z=\tfrac32 ,
+ \label{eq:rotationpotential}
+\end{equation}
+where $(v_A,v_B,v_C)=(\lambda_U MK,\lambda_W MN,\lambda_V KN)$.
+
+\paragraph{Proposition 1 (optimal merge).}
+For any target multiplicities $\nu_A,\nu_B,\nu_C$, form three lists
+$v_s z^i$ for $i=0,\ldots,\nu_s-1$. Merge them in nondecreasing order,
+preserving within-list order, and output the letter from each chosen list.
+The resulting word minimizes $F$ on any padded rectangular input.
+
+\emph{Proof.}
+Picking the next letter $s$ increases the bracket in
+\eqref{eq:rotationpotential} by $(z-1)v_s z^{x_s}$, where $x_s$ is its
+previous count. Each list of marginal costs is nondecreasing. Any
+$j$-letter prefix selects $j$ marginals, in each list selecting an
+initial segment. The $j$ smallest marginals give a lower bound on their
+sum, and merging the lists attains that bound at every $j$. All
+coefficients of the brackets in \eqref{eq:rotationpotential} are
+positive, and the boundary term is fixed. This proves the claim.
+Any strictly larger prefix sum would strictly increase the objective,
+so the optimum may deviate from sorted order only through equal
+marginals. With three lists the merge takes $O(d)$ comparisons.
+\hfill$\square$
+
+With equal weights the rule has a geometric form. At depth $j$,
+$n_j=N/[2^j z^{a_j}]$, $k_j=K/[2^j z^{b_j}]$ and
+$m_j=M/[2^j z^{c_j}]$. The three next priorities are proportional to
+$1/n_j,1/k_j,1/m_j$. Thus split the longest eligible dimension into
+three parts and the other two into two parts. A dimension ceases to be
+eligible when its prescribed number of factor-three splits is reached.
+
+\paragraph{Proposition 2 (balanced and grouped extremes).}
+Take an equal-sided padded problem, equal positive weights and
+$\nu_A=\nu_B=\nu_C=h\ge1$. Exactly $6^h$ words attain the minimum.
+They are concatenations of $h$ triples, each a permutation of
+$\mathsf{ABC}$. Exactly six words attain the maximum. They have the
+form $s^h t^h u^h$, where $(s,t,u)$ permutes the three letters.
+
+\emph{Proof.}
+For the minimum each of the three lists in Proposition~1 has the same
+strictly increasing values. At each marginal value the three associated
+letters may appear in any order. For the maximum, at a fixed prefix
+length $j$ maximize $\sum_s z^{x_s}$ with $0\le x_s\le h$ and
+$\sum_s x_s=j$. If two coordinates are strictly between $0$ and $h$,
+transfer one unit from the smaller to the larger. For $0<x\le y<h$
+this increases the sum by $(z-1)(z^y-z^{x-1})>0$. Thus every maximizing
+prefix fills as many coordinates to $h$ as possible, with at most one
+partial coordinate. The grouped words attain this prefix maximum for
+every $j$. Any other word misses at least one strict maximum. When
+$h=1$, both descriptions give the same six words.
+\hfill$\square$
+
+\subsection{Exact counts and a local accuracy consequence}
+For a $12$-by-$12$ square, $\mathsf{ABC}$ gives $(1115,945,2242)$ and
+$\mathsf{BAC}$ gives $(1055,945,2302)$ for $(L_U,L_V,L_W)$. Each sums
+to $4302$, as do the other four orders. Stretch only the shared dimension
+to $48$. On $(12,48,12)$, $\mathsf{BAC}$ and $\mathsf{BCA}$ minimize
+the total at $10\,302$, while $\mathsf{ACB}$ and $\mathsf{CAB}$ maximize
+it at $10\,812$. All six perform $5324$ leaf multiplications and $3993$
+leaf additions there. The row and column areas account for the change
+in preferred order.
+
+\begin{center}
+\begin{tabular}{r r r r r r}
+\hline
+$h$ & Distinct words & DP states & Minimum & Maximum & Minimizers\\
+\hline
+1 & 6 & 8 & $4\,302$ & $4\,302$ & 6\\
+2 & 90 & 27 & $6\,345\,450$ & $6\,394\,510$ & 36\\
+3 & $1\,680$ & 64 & $8\,535\,000\,222$ & $8\,657\,578\,722$ & 216\\
+4 & $34\,650$ & 125 & $11\,372\,930\,998\,650$ & $11\,586\,089\,192\,470$ & $1\,296$\\
+\hline
+\end{tabular}
+\end{center}
+The table uses side $12^h$, scalar leaves and unit weights. At $h=8$,
+$729$ states suffice for $9\,465\,511\,770$ orders, with $1\,679\,616$
+minimizers. A mixed example shows the cost range with all six codes.
+On a square of side $864$, with multiset $\mathsf{A^2BCLSK}$, exhaustive
+enumeration of $2520$ orders gives a minimum of $287\,579\,532$ linear
+additions for $\mathsf{LSABCAK}$ (12 ties) and a maximum of
+$705\,554\,760$ for $\mathsf{KAABCSL}$ (2 ties). Both make $18\,857\,608$
+calls on leaf shape $(3,3,2)$. The maximum uses $2.45$ times as many
+linear additions. The companion experiment checks both extrema and their
+multiplicities against enumeration for ten cases totaling $6984$ orders,
+including padded, weighted and six-kernel examples. Two larger cases use
+the DP and the proved rotation formula. These results are arithmetic
+counts evaluated without allocating dense inputs.
+
+The scalar factor in a worst-case stability bound can also conceal order
+effects. Define the one-level absolute coefficient growth at output block
+$z$ by
+\[
+ e_z(s)=\sum_t |W_{z,t}|\left(\sum_i|U_{i,t}|\right)
+                             \left(\sum_j|V_{j,t}|\right).
+\]
+For output-block digits $(z_1,\dots,z_d)$ the composed absolute growth
+is $\prod_j e_{z_j}(s_j)$, since the sums over product columns
+factor by level. Maximizing over all digit sequences gives
+$\prod_j\max_z e_z(s_j)$, which is invariant under permutation.
+The physical location of a particular digit sequence depends on the
+order. For example, at zero-based row 0, column 1 on the $12$-by-$12$
+square, $\mathsf{ABC}$ gives $2\cdot5\cdot2=20$ and $\mathsf{CBA}$
+gives $2\cdot5\cdot12=120$. Both maxima are $12\cdot13\cdot12=1872$.
+These are factors bounding absolute growth. Actual roundoff also depends
+on inputs, intermediate cancellation, summation order and leaf arithmetic.
+The first-order uniform, nonstationary bound, with an additive prefactor
+and a product of maximum growth factors, is given in
+\href{https://arxiv.org/abs/1507.00687}{Ballard et al., Theorem 5}.

@@ -1,0 +1,27 @@
+{
+  "shapes": 3,
+  "words": [
+    "",
+    "K",
+    "S",
+    "A",
+    "B",
+    "C",
+    "L",
+    "SS",
+    "SL",
+    "LS",
+    "KK",
+    "KAL",
+    "ABC",
+    "ACB",
+    "BAC",
+    "BCA",
+    "CAB",
+    "CBA"
+  ],
+  "cases": 54,
+  "integer_inputs": "uniform small integers, binary64 native and NumPy mixed vs int64 product",
+  "max_scaled_direct_difference": 1.2292090255775265e-16,
+  "max_scaled_reference_difference": 1.3380909053311816e-16
+}

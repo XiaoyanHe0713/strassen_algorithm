@@ -1,0 +1,35 @@
+\subsection{Selecting from binary exponents alone}
+\label{sec:exponent-only}
+For a nonzero binary number $x$, let $e(x)$ be its binade exponent, so that
+$2^{e(x)}\le |x|<2^{e(x)+1}$. Extracting $e(x)$ takes no floating-point logarithm.
+Replace each input magnitude by its lower endpoint $2^{e(x)}$ for the purpose of
+selecting coordinates. All four comparison thresholds in the construction are
+then integer differences of exponents. The selected inner shift is an interval
+endpoint, hence an integer. Normalizing each row and column maximum requires
+only further integer additions, comparisons and shifts. Apply those shifts and
+permutations to the original signed operands, retaining their significands.
+
+\begin{corollary}
+Under the same dense scalar and normal-range hypotheses, exponent selection gives
+$|\widehat C-AB|\le 48\gamma_6\,|A||B|$ componentwise. Its coordinate
+selection requires no significand multiplication or division.
+\end{corollary}
+\begin{proof}
+For the lower-endpoint data, the construction controls every restored path by its
+output's largest classical term. Write this proxy peak as $M^-_{ij}$. The true
+magnitudes at the two factors of any path are each less than twice their lower
+endpoints. The scale multiplier for that path is the same in both calculations.
+Its restored magnitude is consequently less than $4M^-_{ij}\le4M_{ij}$.
+There are at most twelve monomial occurrences per entry and $M_{ij}\le G_{ij}$.
+Applying the six-rounding path bound proves the assertion.
+\end{proof}
+
+\paragraph{A lower bound for every exponent-only selector in this class.}
+Consider any deterministic rule that sees only the eight binade exponents, chooses a single coordinate-permuted standard Strassen schedule and any inside and outside diagonal factors, and is defined on the whole binade pattern. In the ideal magnitude model, the smallest possible uniform routed-peak factor for this class is four. For the lower bound, use positive inputs with every magnitude in \([1,2)\). The rule fixes its choices throughout this set. Work in the coordinates of its selected route. The top-left decoder receives \(A_{11}B_{11}\), and the bottom-right decoder receives \(A_{00}B_{00}\). Their exterior multipliers after restoration are reciprocals; the inner scale cancels in both. Pick the occurrence whose multiplier is at least one. Set both of its source magnitudes to \(v\in(1,2)\) and all other magnitudes to one. Both genuine products at its target equal one. The restored extra term has magnitude at least \(v^2\), which tends to four as \(v\uparrow2\). This gives the supremum over real magnitudes, or over binary inputs of increasing precision, even if the rule may choose real diagonal factors. The preceding corollary attains that worst-case peak guarantee. The argument supplies no lower bound on the actual rounded error.
+
+The implementation in \texttt{exponent\_gauge.py} reads the binary exponents with
+\texttt{frexp}, performs the selection using integer arithmetic, and checks every
+rounded scalar in the core. Tests check the exact path bound for all 256 pairs of
+$2\times2$ exponent masks taking values in $\{-3,3\}$. A further 128 signed pairs
+per precision cover binary32 and binary64, including values next to binade
+boundaries. Their four forward errors were checked against exact rational references.

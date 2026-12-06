@@ -1,0 +1,60 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in,top=.8in,bottom=.8in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{183147}
+\definecolor{teal}{HTML}{0E6067}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={Referee note on balanced Strassen obstructions}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+{\sffamily\small\bfseries\color{teal} COMPUTATIONAL MATHEMATICS \hfill 5 DECEMBER 2026}\par
+{\LARGE\bfseries\color{ink} Referee note on balanced Strassen obstructions}\par
+{\small Manuscript reviewed: \emph{When scaling cannot save a balanced Strassen step}.}\par
+\textbf{Recommendation.} This is the stronger direction for a computational mathematics research project. Keep the scalar result as the positive theorem and use the block work to locate its boundary. I would ask for revisions before circulating the block manuscript. The main dense obstruction survives the checks. Section 7's multiplication count and the interpretation of the sparse and binary64 results need corrections.
+
+\section*{What the new paper settles}
+The scalar paper chooses one coordinate permutation and one diagonal scaling for a single \(2\times2\) product. It proves that every intermediate monomial entering each output can be kept within its largest genuine dot-product term, and derives a componentwise forward-error bound. The block paper requires one set of these choices to serve \emph{all} entries in four output blocks.
+
+The main advance is Theorem 7. For fixed pairings, the scaled log-magnitude of an extraneous term is its original excess plus a difference of two vertex potentials. Summing around a directed cycle eliminates every scaling variable. Conversely, shortest-path potentials realize the optimum. The maximum-cycle-mean identity is classical. The mathematical contribution is identifying the graph on \(3n+1\) vertices for this Strassen schedule, including the signs that make all twelve types of extraneous term fit it. It turns a search over continuous diagonal factors into a finite certificate. \href{https://doi.org/10.1287/moor.16.1.208}{Related graph scaling theory}.
+
+Theorem 12 is the strongest application. Among all \(2^{32}\) ordered pairs of dense \(4\times4\) matrices of exponents in \(\{0,1\}\), exactly 13,824 fail, in six symmetry classes. If the two input magnitudes are \(1\) and \(2^L\), the best achievable worst excess on those pairs is \(L/2\) bits. Some extraneous term is therefore at least \(2^{L/2}\) times its output's largest genuine term, even after optimizing the permutation and \emph{all real} diagonal factors. The \(6\times6\) witness in Theorem 18 shows that the phenomenon persists at the next block size.
+
+\textbf{What this certifies.} A positive excess is a lower bound on a term entering an error \emph{upper} bound. Correlated roundings can still cancel. The abstract opens with a forward-error theorem and then says the scalar theorem does not extend to blocks. A precise replacement is \emph{the scalar zero-excess guarantee fails for a balanced block step}. A proof that measured forward error must be large under every adaptive scaling and permutation remains open. The scalar paper still has the stronger theorem about actual returned values on its fixed-schedule dyadic example. Ballard et al.\ tested prescribed equilibrations; this paper quantifies over every real diagonal scaling for its peak criterion. Historical priority remains unestablished. \href{https://arxiv.org/pdf/1507.00687#page=24}{Ballard et al., Example 17}.
+
+\textbf{A 50-bit example.} In the two-level \(P,Q\) example, set \(L=100\) and all signs positive, with unit mantissas. Every balanced route has at least 50 bits of excess. Yet one admissible route and dyadic scaling returns the correctly rounded answer in all 16 entries. The measured worst componentwise error is \(7.89\times10^{-31}\) against an exact rational reference. The attached script specifies the route and shifts. This example leaves the paper's random-mantissa observations intact.
+
+\textbf{A minor formal repair.} In Definition 3, minimize \(\max(0,\max_{\rm ghost}e)\), or use an infimum before clipping at zero. When there are nonzero ghosts but their graph is acyclic, their largest excess can tend to \(-\infty\) and the inner minimum in the draft need not exist. All positive dense examples are unaffected.
+
+\textbf{Checks performed.} A separate integer implementation covered all 1,228,692 representatives of the two-level classification and recovered the same six orbits. An independent evaluation of all 864,000 excess-equivalence classes for Theorem 18 recovered the minimum \(L/2\), attained 2,140 times. For the sparse classification we checked the archived orbit sizes and selected numerical witnesses; we did not repeat its entire symbolic search.
+
+\newpage
+\section*{Three corrections that affect interpretation}
+\textbf{1. Uneven splits can save multiplications.} Section 7 counts some block-product entries that feed only discarded padded outputs. Write \(N=a+b\), \(a\ge b>0\). At each triple of within-half row, inner and column positions, each axis has either one or two genuine labels. Keep a scalar product only when both operand forms have a genuine entry and at least one destination is retained. Inspection of the seven formulas yields the classical number of products at these positions if any axis has one label. If all three have two labels, seven replace eight. There are exactly \(b^3\) such triples. The output-aware count is therefore
+\[
+                         (a+b)^3-b^3.
+\]
+Independent enumeration checked all 27 local support configurations, including the choice of which half holds a lone label, and checked the retained outputs against direct integer multiplication. All eight orientations give the following counts.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Split & Classical products & Pruned Strassen products & Saved\\\midrule
+\(3+1\)&64&63&1\\
+\(5+1\)&216&215&1\\
+\(4+2\)&216&208&8\\\bottomrule
+\end{tabular}
+\end{center}
+Thus the stated 57:43 threshold does not apply once unused outputs are pruned. These small savings give no timing result. A useful revised question is how much work one can save \emph{while} retaining zero excess, after charging for additions, packing and route selection.
+
+\textbf{2. Sparse exactness has a quantifier.} Theorem 17 classifies patterns for which no fixed relabelling works on every assignment of nonzero values. Different relabellings can have different numerical witnesses. The statement that power-of-two scaling plays no role needs a domain and a quantifier. On the manuscript's scalar witness
+\[
+ A=\begin{pmatrix}0&0\\0.1&0.1\end{pmatrix},\qquad
+ B=\begin{pmatrix}0&0.1\\0.3&0.9\end{pmatrix},
+\]
+the natural route returns \((2^{-56},0)\) in the first row in binary64. Doubling the second column of \(B\), using that same route, then restoring the column gives \((0,0)\). A fixed scaling can preserve a universal-over-values assertion by reparametrization on a scale-invariant domain. Actual fill on a particular input can change.
+
+\textbf{3. The binary64 experiments use representatives.} The simultaneous half flip preserves the peak criterion but can change rounded reconstruction. At block size three, permuting the contracted positions can also reorder a leaf dot product. Report minima over the tested schedules and scalings. The shifts in Table 4 come from rounding optimal potentials for the nominal exponent levels; the sampled mantissas also affect the true input magnitudes. Its script casts the rational product to binary64 before subtracting. Using exact differences on the same ten classical runs gives a maximum of \(2.56\times10^{-16}\), exceeding the caption's \(2.2\times10^{-16}\). The large Strassen errors are far above this discrepancy.
+
+\small\textbf{Reproducibility.} The accompanying standard-library Python script checks the 50-bit example, the padding count and the exact-zero witness. The literature comparison is scoped to the sources inspected.
+\end{document}

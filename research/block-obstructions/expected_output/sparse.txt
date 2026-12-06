@@ -1,0 +1,12 @@
+﻿scalar 2x2: 256 sparsity patterns, patterns where every one of the 4 routes has predicted fill: 50
+    A pattern (0, 0, 1, 1) B pattern (0, 0, 1, 1)
+    A pattern (0, 0, 1, 1) B pattern (0, 1, 0, 1)
+    A pattern (0, 0, 1, 1) B pattern (0, 1, 1, 0)
+    A pattern (0, 0, 1, 1) B pattern (0, 1, 1, 1)
+    A pattern (0, 0, 1, 1) B pattern (1, 0, 0, 1)
+    A pattern (0, 0, 1, 1) B pattern (1, 0, 1, 0)
+4x4, A = permutation matrix: 65536 patterns of B; every relabelling has predicted fill for 2696
+   by number of nonzeros in B: {3: '16/560', 4: '4/1820', 5: '48/4368', 6: '640/8008', 7: '352/11440', 8: '576/12870', 9: '352/11440', 10: '640/8008', 11: '48/4368', 12: '4/1820', 13: '16/560'}
+   minimal obstructions have 3 nonzeros; 16 patterns in 1 classes up to row/column permutation:
+      [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 1]] (16 labelled copies)
+   all obstructed patterns fall into 32 classes up to row/column permutation

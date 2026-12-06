@@ -1,0 +1,8 @@
+﻿1. invariance under the three permutations, 150 random two-level inputs: largest change 0.0e+00
+2. A = random permutation pattern, B = random row/column permutation of Q: smallest excess values {0.5: 150}
+   A = random row/column permutation of Q, B = random permutation pattern: {0.5: 150}
+3. smallest excess after flipping one entry of the quoted counterexample (32 flips): {0.0: 32}
+   exponents perturbed by up to +-0.05: smallest excess over routes ranges 0.381 .. 0.466; still positive in 100 of 100
+   exponents perturbed by up to +-0.1: smallest excess over routes ranges 0.291 .. 0.457; still positive in 100 of 100
+   exponents perturbed by up to +-0.2: smallest excess over routes ranges 0.010 .. 0.359; still positive in 100 of 100
+   exponents perturbed by up to +-0.3: smallest excess over routes ranges 0.000 .. 0.229; still positive in 86 of 100

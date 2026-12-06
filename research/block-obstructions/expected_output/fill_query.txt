@@ -1,0 +1,16 @@
+﻿obstructed classes with A a permutation pattern: 0 | with B a permutation pattern: 0
+   A has a zero row: 2516 classes, 6958248 labelled patterns
+   A has a zero column: 899 classes, 1240960 labelled patterns
+   B has a zero row: 899 classes, 1240960 labelled patterns
+   B has a zero column: 2516 classes, 6958248 labelled patterns
+   A has no zero row and B has no zero column (product has no zero row/column forced by an empty factor row/column): 453 classes, 455744 labelled patterns
+no zero row/column anywhere: 209 classes; of these obstructed for every order of additions: 145, labelled 137856; smallest nonzero count 15
+    15 nonzeros: A [[0, 1, 1, 1], [0, 1, 1, 1], [0, 1, 1, 0], [1, 0, 0, 0]] B [[1, 1, 1, 0], [0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 1]] | class size 576 | most routes filling in one draw 1527
+    15 nonzeros: A [[0, 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]] B [[1, 0, 0, 0], [0, 1, 1, 1], [0, 1, 1, 1], [0, 0, 1, 1]] | class size 576 | most routes filling in one draw 1517
+    16 nonzeros: A [[0, 0, 1, 1], [1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 0, 0]] B [[1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0], [0, 1, 1, 1]] | class size 576 | most routes filling in one draw 1566
+fewest structural zeros in an obstructed pattern: 3 | among patterns without zero rows/columns: 3
+    20 nonzeros, 3 structural zeros: A [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]] B [[1, 1, 1, 1], [0, 1, 1, 1], [0, 1, 1, 1], [0, 1, 1, 1]]
+    20 nonzeros, 3 structural zeros: A [[0, 0, 1, 1], [1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 0, 0]] B [[1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 1, 0], [0, 0, 0, 1]]
+    20 nonzeros, 3 structural zeros: A [[0, 1, 1, 1], [0, 1, 1, 1], [0, 1, 1, 1], [1, 0, 0, 0]] B [[1, 0, 0, 0], [1, 0, 1, 1], [0, 1, 1, 1], [0, 1, 1, 1]]
+    densest: 26 nonzeros, 3 structural zeros: A [[1, 1, 1, 1], [1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 1, 0]] B [[0, 1, 1, 1], [0, 1, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]
+    densest: 26 nonzeros, 3 structural zeros: A [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 0, 0, 0]] B [[0, 0, 0, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]]

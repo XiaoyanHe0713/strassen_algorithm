@@ -1,0 +1,942 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.92in,top=.84in,bottom=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{teal}{HTML}{086A6C}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Limits of diagonal scaling in block Strassen multiplication},
+  pdfauthor={Research extension of Xiaoyan He's 2023 project}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\sbar}{\bar{\sigma}}
+\newcommand{\Est}{E^{*}}
+
+\begin{document}
+\noindent{\sffamily\bfseries\small\color{teal} NUMERICAL LINEAR ALGEBRA \hfill DECEMBER 2026}\par
+\vspace{9pt}
+\noindent{\fontsize{27}{30}\selectfont\bfseries\color{ink}\raggedright
+Limits of diagonal scaling in\\block Strassen multiplication\par}
+\vspace{5pt}
+\noindent{\large Cycle certificates for balanced $4\times4$ and $6\times6$ products}\par
+\vspace{6pt}
+\noindent{\small A research extension of Xiaoyan He's \emph{Efficiency and Stability of Strassen Algorithm} (2023)}\par
+\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+
+\begin{abstract}
+For dense scalar $2\times2$ multiplication, an input-dependent relabelling and diagonal scaling
+can keep every monomial entering Strassen's reconstruction within the largest genuine term of
+its output. Can one choice do this for every entry of four output blocks? For one balanced Strassen
+step with classical $n\times n$ leaves, we express the optimum, measured in bits, through the maximum
+cycle mean of a graph on $3n+1$ vertices. Among the $2^{32}$ pairs of $4\times4$ matrices
+of exponents in $\{0,L\}$, exactly $13{,}824$ pairs, in six orbits, force an
+excess of $L/2$ bits after optimizing over all relabellings and all real diagonal exponents. A
+$6\times6$ example forces the same excess for levels $1$, $2^L$ and $2^{2L}$.
+Large monomials can still cancel accurately. One positive input has $50$ bits of unavoidable
+excess and a binary64 computation that rounds all sixteen entries correctly.
+We also classify sparse patterns admitting a fixed reconstruction that preserves structural
+zeros for every assignment of values. Unequal splits remove the excess in the dense examples
+tested. With a split $N=a+b$, $a\ge b$, pruning unused padded outputs saves $b^3$ scalar
+multiplications relative to the classical count.
+\end{abstract}
+
+\section{Introduction}
+
+In classical matrix multiplication, the arithmetic for $c_{ij}$ involves only products
+$a_{ih}b_{hj}$. Consequently, in floating-point arithmetic, a small absolute dot product
+$\sum_h |a_{ih}b_{hj}|$ gives a small absolute error. For an $N\times N$ product the bound is
+\begin{equation}\label{eq:classical}
+  \lvert\widehat C-AB\rvert\le c\,u\,\lvert A\rvert\,\lvert B\rvert
+\end{equation}
+entry by entry, with unit roundoff $u$ and $c\approx N$ \cite[Chapters~3 and~23]{higham02}.
+Strassen's seven block products share work between different entries \cite{strassen}. When their
+linear forms are expanded, an output can receive products belonging to other entries, or
+products with mismatched contracted indices. Each such \emph{ghost monomial} occurs twice with
+opposite signs. A large ghost can leave a rounding residue even in a well-conditioned dot
+product. Classical normwise analyses allow such residues \cite{brent,higham90,binilotti,ddhk}.
+
+A diagonal scaling changes the relative sizes of the ghost monomials. Permuting the row, inner
+and column indices changes which monomials reach each output. Outside and inside equilibration
+are established accuracy controls \cite{dumitrescu,ballard}. In Example~17 of \cite{ballard},
+both leave fixed a scalar input whose small off-diagonal outputs are formed by subtracting
+terms of order one. Earlier work also selects or permutes equivalent Strassen formulas
+\cite{castrapel,dalberto,desilva}. The scalar companion to this paper proves that for every
+dense $2\times2$ input pair, some coordinate permutation and real diagonal scaling keep each
+ghost within its output's largest genuine term. Rounding the scaling differences to binary
+powers gives a componentwise bound of the form \eqref{eq:classical} under the stated range
+conditions \cite{companion}. The selection uses comparisons on the input. Miller's lower
+bound of $N^3$ multiplications applies to a fixed arithmetic program under a strong stability
+hypothesis \cite{miller}.
+
+For a block step, the same three permutations and the same diagonal factors must work for all
+$4n^2$ entries. The obstruction can already be seen in Example~\ref{ex:cert}. Shrinking the ghost
+feeding one output enlarges a ghost feeding another. A cycle records such incompatible
+requirements, and its mean weight gives a lower bound valid for every scaling. Section~\ref{sec:cycle}
+identifies a directed graph encoding all twelve ghost types. Classical results on potentials
+and cycle means then give the exact optimum \cite{karp,butkovic,schneider}.
+
+Sections~\ref{sec:four} and~\ref{sec:six} give exhaustive certificates for dense inputs with
+$2\times2$ and $3\times3$ leaves. Section~\ref{sec:zeros} treats exact structural zeros, for which
+the size of a ghost alone cannot decide whether its two copies cancel in floating point.
+Section~\ref{sec:unbalanced} examines unequal splits and counts the multiplications that feed
+retained outputs. Throughout we use one step of Strassen's original formulas, classical leaves,
+and separate rounded multiplications and additions. Remark~\ref{rem:winograd} describes a
+limited comparison with the Winograd variant \cite{winograd}. General changes of basis
+\cite{karstadt,dumas} and multiple recursion levels remain open here.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{One Strassen step}
+
+Throughout, $N=2n$, $A,B\in\mathbb{R}^{N\times N}$, $C=AB$, and indices start at $0$. Partition the three
+matrices into $n\times n$ blocks $A_{PK}$, $B_{LQ}$, $C_{IJ}$ with $P,K,L,Q,I,J\in\{0,1\}$. Strassen's
+formulas are
+\begin{align*}
+M_1 &= (A_{00}+A_{11})(B_{00}+B_{11}), & M_2 &= (A_{10}+A_{11})\,B_{00},\\
+M_3 &= A_{00}\,(B_{01}-B_{11}), & M_4 &= A_{11}\,(B_{10}-B_{00}),\\
+M_5 &= (A_{00}+A_{01})\,B_{11}, & M_6 &= (A_{10}-A_{00})(B_{00}+B_{01}),\\
+M_7 &= (A_{01}-A_{11})(B_{10}+B_{11}), \\
+C_{00} &= M_1+M_4-M_5+M_7, & C_{01} &= M_3+M_5,\\
+C_{10} &= M_2+M_4, & C_{11} &= M_1-M_2+M_3+M_6 .
+\end{align*}
+The seven products are formed by the classical algorithm, and the sums are evaluated from left to right
+as written. We write $u$ for the unit roundoff and $\gamma_k=ku/(1-ku)$.
+
+\subsection{Relabellings and scalings}
+
+\begin{definition}\label{def:relabel}
+A \emph{relabelling} is a triple $\pi=(\pi_r,\pi_t,\pi_s)$ of bijections from
+$\{0,1\}\times\{0,\dots,n-1\}$ onto $\{0,\dots,N-1\}$. It assigns to each row index, each contracted
+(inner) index and each column index a \emph{half} $H\in\{0,1\}$ and a \emph{position} $x$ in that half.
+The step is applied to the matrices with blocks
+\[
+(\widetilde{A}_{PK})_{xz}=a_{\pi_r(P,x),\pi_t(K,z)},\qquad
+(\widetilde{B}_{LQ})_{zy}=b_{\pi_t(L,z),\pi_s(Q,y)},
+\]
+and the entry $(x,y)$ of the computed block $\widetilde{C}_{IJ}$ is returned as the entry
+$(\pi_r(I,x),\pi_s(J,y))$ of the product.
+\end{definition}
+
+Two indices in opposite halves at the same position are \emph{partners}. The peak criterion
+uses only the ordered halves and the pairing of partners. Reordering the $n$ pairs on one
+axis preserves it. This gives $(2n)!/n!$ choices per axis. Exchanging both halves on all
+three axes also preserves the criterion (Lemma~\ref{lem:ghost}). The resulting numbers of
+peak-equivalence classes are $4$, $864$, and $864{,}000$ for $n=1,2,3$. In statements
+counting relabellings by their excess, we count one representative per such class.
+The simultaneous exchange of halves can change the order of rounded reconstruction.
+When $n\ge3$, reordering the contracted positions can also change a rounded leaf dot
+product. The binary64 experiments below specify the representatives they evaluate.
+
+A \emph{scaling} is a triple $(r,s,t)$ of vectors in $\mathbb{R}^N$. It replaces $A$ and $B$ by
+$A'=D_rAD_t$ and $B'=D_t^{-1}BD_s$, where $D_r=\operatorname{diag}(2^{r_i})$, with analogous
+definitions for $D_s$ and $D_t$. Since $A'B'=D_rCD_s$, the result is rescaled by $D_r^{-1}$ and $D_s^{-1}$. If $r,s,t$ are integer
+vectors the scaling and the rescaling are exact in binary floating-point arithmetic, barring overflow and
+underflow.
+
+\subsection{Ghost monomials and the excess}
+
+Expanding the formulas, the block $\widetilde{C}_{IJ}$ is a signed sum of block products
+$\widetilde{A}_{PK}\widetilde{B}_{LQ}$. There are $32$ such occurrences in all. Eight are \emph{genuine}
+($P=I$, $Q=J$, $K=L$) and occur once each. The other $24$ are \emph{ghosts}, consisting of $12$ types
+with two occurrences of opposite sign (Table~\ref{tab:ghost}). The blocks $C_{00}$ and $C_{11}$ carry
+ten ghost occurrences each, $C_{01}$ and $C_{10}$ two each. Entrywise, a ghost occurrence of type
+$(P,K,L,Q)\to(I,J)$ contributes, for all positions $x,y,z$, the monomial
+\begin{equation}\label{eq:monomial}
+a_{pk}\,b_{lq}\quad\text{to the output }(i,j),
+\end{equation}
+where $p=\pi_r(P,x)$, $k=\pi_t(K,z)$, $l=\pi_t(L,z)$, $q=\pi_s(Q,y)$, $i=\pi_r(I,x)$ and $j=\pi_s(J,y)$.
+
+Let $\alpha_{ij}=\log_2\lvert a_{ij}\rvert$ and $\beta_{ij}=\log_2\lvert b_{ij}\rvert$, with value $-\infty$
+for a zero entry, and
+\[
+\mu_{ij}=\max_h\,(\alpha_{ih}+\beta_{hj}),\qquad M_{ij}=2^{\mu_{ij}}=\max_h\lvert a_{ih}b_{hj}\rvert,\qquad
+G_{ij}=\sum_h\lvert a_{ih}\rvert\,\lvert b_{hj}\rvert .
+\]
+In scaled coordinates, the size of the monomial \eqref{eq:monomial} relative to the largest genuine term
+of its output is $2^e$ with
+\begin{equation}\label{eq:excess}
+e=\alpha_{pk}+\beta_{lq}-\mu_{ij}+(r_p-r_i)+(s_q-s_j)+(t_k-t_l).
+\end{equation}
+This is expression~(1) of \cite{companion}, where the maximum of $e$ over all routed monomials is called
+the peak gap.
+
+\begin{definition}\label{def:excess}
+Assume that $\mu_{ij}>-\infty$ for all $i,j$. The \emph{excess} of the relabelling $\pi$ on $(A,B)$ is
+\[
+ E_\pi(A,B)=\min_{r,s,t}\ \max\bigl(\{0\}\cup
+             \{e:\ e\text{ is the excess of a nonzero ghost monomial}\}\bigr).
+\]
+Write $\Est(A,B)=\min_\pi E_\pi(A,B)$. The pair $(A,B)$ is \emph{obstructed} if $\Est(A,B)>0$.
+The zero inside the maximum accounts for the largest genuine term and covers an empty set of ghosts.
+Theorem~\ref{thm:cycle} shows that a minimizing real scaling exists.
+\end{definition}
+
+The excess is measured in bits. $E_\pi$ depends only on the input magnitudes, is invariant under
+diagonal scalings, and is positively homogeneous in $(\alpha,\beta)$. Minimizing over relabellings
+also makes $\Est$ invariant under row, column and inner-index permutations. We describe inputs
+by \emph{level matrices}. In particular, if
+$\lvert a_{ij}\rvert=2^{L\alpha_{ij}}$ and $\lvert b_{ij}\rvert=2^{L\beta_{ij}}$ with $L>0$, then
+$E_\pi(A,B)=L\,E_\pi(\alpha,\beta)$, where $E_\pi(\alpha,\beta)$ denotes the excess computed from the
+exponents $\alpha$, $\beta$. The \emph{spread} of $(\alpha,\beta)$ is the larger of
+$\max\alpha-\min\alpha$ and $\max\beta-\min\beta$. The case in which the product has structural zeros is
+treated in Section~\ref{sec:zeros}.
+
+\subsection{The error bound}
+
+\begin{proposition}\label{prop:bound}
+Let $\mu_{ij}>-\infty$ for all $i,j$ and $(n+5)u<1$. Apply one Strassen step with a relabelling $\pi$ and
+an integer scaling $(r,s,t)$, and suppose that no overflow or underflow occurs. Let $E\ge 0$ be an upper
+bound for \eqref{eq:excess} over all ghost monomials. Then the computed product satisfies, for the output
+$(i,j)$ in block $(I,J)$,
+\[
+\lvert\widehat{c}_{ij}-c_{ij}\rvert\le\gamma_{n+5}\,\bigl(G_{ij}+g_{IJ}\,n\,2^{E}M_{ij}\bigr),
+\qquad g_{00}=g_{11}=10,\quad g_{01}=g_{10}=2 .
+\]
+In particular $\lvert\widehat{C}-C\rvert\le(1+10n\,2^{E})\,\gamma_{n+5}\,\lvert A\rvert\,\lvert B\rvert$
+componentwise.
+\end{proposition}
+
+\begin{proof}
+The relabelling and the scaling are exact, so it suffices to bound the error of the step applied to
+$A'$, $B'$ and to divide by $2^{r_i+s_j}$. With the model $\fl(x\circ y)=(x\circ y)(1+\delta)$,
+$\lvert\delta\rvert\le u$, the computed output is the sum of its routed monomials $\pm a'_{pk}b'_{lq}$, each
+multiplied by a product of factors $1+\delta$. A monomial passes through at most one addition
+in a left factor, one in a right factor, one multiplication, $n-1$ additions in the classical
+block product and three additions in the output formula. The exact sum of the routed monomials is
+$c'_{ij}$, hence \cite[Lemma~3.1]{higham02}
+$\lvert\widehat{c}'_{ij}-c'_{ij}\rvert\le\gamma_{n+5}\sum\lvert a'_{pk}b'_{lq}\rvert$, the sum being over
+all routed monomials of the output. The genuine monomials contribute $2^{r_i+s_j}G_{ij}$. Each ghost
+monomial is at most $2^{E}\,2^{r_i+s_j}M_{ij}$ by the definition of $e$, and the output receives
+$g_{IJ}\,n$ of them.
+\end{proof}
+
+At $E=0$ this gives \eqref{eq:classical}. For $n=1$ it yields the scalar estimate underlying
+the dyadic bound in \cite{companion}. To implement an optimal real scaling, round its $3n$
+partner differences to integers. Each ghost uses at most two differences (Lemma~\ref{lem:ghost}),
+so rounding changes its excess by at most one bit. Thus $E\le
+E_\pi(A,B)+1$ is always attainable with powers of two.
+
+\begin{remark}\label{rem:upper}
+If $\Est(A,B)=E>0$, every relabelling and real scaling leaves some ghost at least
+$2^E$ times the largest genuine term of its output. As $E$ grows, the upper bound in
+Proposition~\ref{prop:bound} becomes weaker. The two signed occurrences can have correlated
+rounding errors, including exact cancellation. Section~\ref{sec:four} gives a correctly
+rounded binary64 product with $E=50$.
+\end{remark}
+
+\section{The excess as a maximum cycle mean}\label{sec:cycle}
+
+Fix a relabelling $\pi$ and a scaling $(r,s,t)$, and define, for $0\le x,y,z<n$, the \emph{partner
+differences}
+\[
+\rho_x=r_{\pi_r(1,x)}-r_{\pi_r(0,x)},\qquad \sigma_y=s_{\pi_s(1,y)}-s_{\pi_s(0,y)},\qquad
+d_z=t_{\pi_t(0,z)}-t_{\pi_t(1,z)} .
+\]
+
+\begin{table}
+\centering
+\caption{The twelve ghost types of Strassen's formulas. Each occurs twice, in the two products shown,
+with opposite signs. The last column gives the arc tail\,$\to$\,head of Lemma~\ref{lem:ghost}.}
+\label{tab:ghost}
+\begin{tabular}{lllll}
+\toprule
+Ghost & Output & Occurs in & Scaling part & Arc \\
+\midrule
+$A_{00}B_{00}$ & $C_{11}$ & $+M_1,\ -M_6$ & $-\rho_x-\sigma_y$ & $\rho_x\to\sbar_y$ \\
+$A_{00}B_{01}$ & $C_{11}$ & $+M_3,\ -M_6$ & $-\rho_x$ & $\rho_x\to O$ \\
+$A_{00}B_{11}$ & $C_{00}$ & $+M_1,\ -M_5$ & $\sigma_y+d_z$ & $\sbar_y\to d_z$ \\
+$A_{00}B_{11}$ & $C_{01}$ & $-M_3,\ +M_5$ & $d_z$ & $O\to d_z$ \\
+$A_{00}B_{11}$ & $C_{11}$ & $+M_1,\ -M_3$ & $-\rho_x+d_z$ & $\rho_x\to d_z$ \\
+$A_{01}B_{11}$ & $C_{00}$ & $-M_5,\ +M_7$ & $\sigma_y$ & $\sbar_y\to O$ \\
+$A_{10}B_{00}$ & $C_{11}$ & $-M_2,\ +M_6$ & $-\sigma_y$ & $O\to\sbar_y$ \\
+$A_{11}B_{00}$ & $C_{00}$ & $+M_1,\ -M_4$ & $\rho_x-d_z$ & $d_z\to\rho_x$ \\
+$A_{11}B_{00}$ & $C_{10}$ & $+M_2,\ -M_4$ & $-d_z$ & $d_z\to O$ \\
+$A_{11}B_{00}$ & $C_{11}$ & $+M_1,\ -M_2$ & $-\sigma_y-d_z$ & $d_z\to\sbar_y$ \\
+$A_{11}B_{10}$ & $C_{00}$ & $+M_4,\ -M_7$ & $\rho_x$ & $O\to\rho_x$ \\
+$A_{11}B_{11}$ & $C_{00}$ & $+M_1,\ -M_7$ & $\rho_x+\sigma_y$ & $\sbar_y\to\rho_x$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:ghost}
+For a ghost monomial \eqref{eq:monomial} of type $(P,K,L,Q)\to(I,J)$ the scaling part of
+\eqref{eq:excess} is
+\[
+(r_p-r_i)+(s_q-s_j)+(t_k-t_l)=(P-I)\,\rho_x+(Q-J)\,\sigma_y+(L-K)\,d_z .
+\]
+Introduce $3n+1$ vertices $O$, $\rho_x$, $\sbar_y$, $d_z$ with values $\xi_O=0$, $\xi_{\rho_x}=\rho_x$,
+$\xi_{\sbar_y}=-\sigma_y$, $\xi_{d_z}=d_z$. Then for each of the twelve ghost types the scaling part equals
+$\xi_{\mathrm{head}}-\xi_{\mathrm{tail}}$ for the ordered pair of vertices listed in
+Table~\ref{tab:ghost}, and the twelve types realise the twelve ordered pairs of distinct kinds of vertex
+exactly once. The set of ghost types is invariant under the exchange of the two halves of all three
+indices and under $(A,B)\mapsto(B^{\top},A^{\top})$.
+\end{lemma}
+
+\begin{proof}
+The rows $p$ and $i$ have the same position $x$, so $r_p-r_i$ vanishes if $P=I$ and equals
+$\pm\rho_x$ otherwise, with the sign of $P-I$. The same holds for columns. The inner indices $k$ and $l$
+have the same position $z$, and $t_k-t_l=(L-K)\,d_z$ by the definition of $d_z$. The rest is read off
+from the expansion of the formulas in Table~\ref{tab:ghost}. Applying either index transformation
+to the rows of the table merely permutes the ghost types.
+\end{proof}
+
+\begin{definition}\label{def:graph}
+The \emph{ghost digraph} $\Gamma_\pi(A,B)$ has the $3n+1$ vertices of Lemma~\ref{lem:ghost}. Every ghost
+monomial \eqref{eq:monomial} with $a_{pk}b_{lq}\ne 0$ gives an arc from the tail to the head of its type,
+at the positions $x,y,z$ of the monomial, with weight $w=\alpha_{pk}+\beta_{lq}-\mu_{ij}$.
+\end{definition}
+
+For dense inputs, after parallel arcs are merged by keeping their maximum weight, the graph
+at $n=1$ is the complete directed graph on four vertices. At $n=2$ the corresponding graph
+has $7$ vertices, $36$ ordered vertex pairs joined by arcs, and $936$ simple directed cycles.
+
+\begin{theorem}\label{thm:cycle}
+Let $\mu_{ij}>-\infty$ for all $i,j$. For every relabelling $\pi$,
+\[
+E_\pi(A,B)=\max\bigl(0,\ \lambda(\Gamma_\pi(A,B))\bigr),
+\]
+where $\lambda(\Gamma)$ is the maximum mean weight of a cycle of $\Gamma$, and $\lambda=-\infty$ if
+$\Gamma$ has no cycle. An optimal scaling is obtained from shortest-path potentials.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:ghost}, an arc $v\to v'$ of weight $w$ has scaled excess
+$w+\xi_{v'}-\xi_v$. Every potential vector with $\xi_O=0$ arises from a scaling.
+For instance, set the row and column exponents to zero on half $0$ and the inner exponents
+to zero on half $1$. The partner differences then determine all remaining exponents.
+
+A nonnegative target $h$ is feasible precisely when
+$\xi_{v'}\le\xi_v+h-w$ holds on every arc. Summing around a cycle shows that $h$ must be
+at least its mean weight. Take $h=\max(0,\lambda(\Gamma))$ and assign each arc length
+$h-w$. Every cycle has nonnegative length, including vacuously when the graph is acyclic.
+Add a source with a zero-length arc to every vertex. The shortest-path distances from
+this source are finite and satisfy all the required inequalities. Subtract the distance
+to $O$ from every distance to normalize the potential. This constructs a scaling attaining
+$h$, including $h=0$ in the acyclic case. The potential argument is classical
+\cite{butkovic,schneider}. The Strassen-specific step is the identification of the twelve
+arc types in Table~\ref{tab:ghost}.
+\end{proof}
+
+\begin{corollary}\label{cor:cert}
+Let $m_1,\dots,m_\ell$ be ghost monomials of the relabelling $\pi$ whose arcs form a cycle, and let
+$w_1,\dots,w_\ell$ be their weights. Then, for every scaling, at least one of them has excess
+\eqref{eq:excess} at least $(w_1+\dots+w_\ell)/\ell$. If $\alpha$ and $\beta$ are integer matrices, then
+$E_\pi(\alpha,\beta)$ is a rational number with denominator at most $3n+1$.
+\end{corollary}
+
+A positive lower bound on $E_\pi$ therefore has a certificate consisting of at most $3n+1$
+monomials. One can check it by adding their weights. A potential vector achieving the same
+bound certifies optimality.
+
+\begin{example}\label{ex:cert}
+Let $n=2$, let $\alpha$ be the $4\times 4$ identity matrix and
+\[
+\beta=Q=\begin{pmatrix}1&0&0&0\\0&1&1&0\\0&1&0&1\\0&0&1&1\end{pmatrix},
+\qquad\text{so that } \mu_{ij}=1+\beta_{ij}.
+\]
+Take the relabelling with row halves $\{0,1\}$, $\{2,3\}$, inner halves $\{0,2\}$, $\{1,3\}$ and column
+halves $\{0,2\}$, $\{3,1\}$, partners being listed in the same order. The inner indices $0$ and $1$ are
+partners, so the ghost type $A_{00}B_{11}\to C_{01}$ contains the monomial $a_{00}b_{11}$ routed to
+$c_{01}$, and the type $A_{11}B_{00}\to C_{10}$ contains $a_{21}b_{00}$ routed to $c_{20}$. By
+\eqref{eq:excess} their excesses are
+\[
+\begin{aligned}
+\alpha_{00}+\beta_{11}-\mu_{01}+(t_0-t_1)&=1+(t_0-t_1),\\
+\alpha_{21}+\beta_{00}-\mu_{20}+(t_1-t_0)&=0+(t_1-t_0).
+\end{aligned}
+\]
+They add up to $1$ for every scaling. Hence one is at least $1/2$, and the relabelling has excess at
+least half a level, and Theorem~\ref{thm:two} shows that no relabelling does better. In the natural
+blocking the monomials $a_{22}b_{21}\to c_{01}$, $a_{00}b_{00}\to c_{22}$, $a_{11}b_{32}\to c_{10}$ and
+$a_{33}b_{11}\to c_{31}$ each have weight $1$ and form a cycle, so the natural blocking has excess at
+least one level.
+\end{example}
+
+\begin{remark}\label{rem:compute}
+For $n=2$ we evaluate Theorem~\ref{thm:cycle} by listing the $936$ simple cycles once and taking, for
+each relabelling, the largest mean. For $n=3$ we use Karp's recurrence \cite{karp} on the $10$ vertices.
+Both were compared with a linear program in the original $6n$ scaling variables on random and on special
+inputs. The largest disagreement was of the order of the solver tolerance. For the integer levels used here, all
+quantities in Karp's recurrence are integers until the final division, so the values are exact up to
+one rounding.
+\end{remark}
+
+\section{Results for $4\times 4$ matrices}\label{sec:four}
+
+\subsection{An input with four magnitude levels}
+
+\begin{theorem}\label{thm:four}
+Let
+\[
+\alpha=\begin{pmatrix}0&0&4&4\\1&0&0&0\\0&3&0&4\\0&3&3&0\end{pmatrix},\qquad
+\beta=\begin{pmatrix}4&0&0&0\\0&4&0&1\\0&0&4&1\\0&1&0&3\end{pmatrix},
+\]
+let $L>0$, and let $A$, $B$ be any $4\times 4$ matrices with $\lvert a_{ij}\rvert=2^{L\alpha_{ij}}$ and
+$\lvert b_{ij}\rvert=2^{L\beta_{ij}}$. Then $E_\pi(A,B)\ge L$ for each of the $864$ relabellings, with
+equality for $44$ of them, and the largest value is $3L$. Thus $\Est(A,B)=L$, a quarter of the spread.
+\end{theorem}
+
+\begin{proof}[Verification]
+For every relabelling the script \texttt{certify.py} produces a cycle of the ghost digraph with $2$, $3$
+or $4$ arcs ($657$, $183$ and $24$ relabellings) and checks in exact rational arithmetic that its scaling
+parts cancel and that its mean is the claimed value. Cycle enumeration gives the matching upper
+values by Theorem~\ref{thm:cycle}. A linear program in the twelve original scaling variables agrees to $4.4\times10^{-16}$. For the natural
+blocking the excess is $5L/2$, and for its three block-level variants, in which the row halves, the
+column halves or both are exchanged, it lies between $2L$ and $3L$.
+\end{proof}
+
+For the relabelling with row halves $\{0,1\},\{2,3\}$, inner halves $\{0,1\},\{3,2\}$ and column halves
+$\{0,3\},\{1,2\}$, which attains the minimum, the certificate consists of $a_{10}b_{31}\to c_{11}$ with
+weight $1+1-4=-2$ and $a_{23}b_{00}\to c_{20}$ with weight $4+4-4=4$.
+
+\subsection{Classification of inputs with two magnitude levels}
+
+\begin{theorem}\label{thm:two}
+Let $\alpha,\beta\in\{0,1\}^{4\times 4}$, and let $\gamma_{ij}=2-\mu_{ji}$. Let $Q$ be the matrix of
+Example~\ref{ex:cert}, let $P$ be the identity matrix and $R$ the matrix with entries $1-Q_{ij}$.
+\begin{enumerate}
+\item $\Est(\alpha,\beta)$ is either $0$ or $1/2$.
+\item $\Est(\alpha,\beta)=1/2$ if and only if $\alpha$, $\beta$ and $\gamma$ are, each up to a
+permutation of its rows and a permutation of its columns, the matrices $P$, $Q$, $R$ in some order.
+\item The obstructed pairs form six orbits, one for each order, under permutations of the rows, the inner
+index and the columns. Each orbit has $2{,}304$ elements, so $13{,}824$ of the $2^{32}$ pairs are
+obstructed.
+\item For an obstructed pair, $E_\pi$ takes the values $1/2$, $2/3$, $3/4$ and $1$ on $138$, $138$, $6$
+and $582$ of the $864$ relabellings.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Verification]
+Every pair is equivalent to one in which $\alpha$ is one of the $317$ canonical forms of a binary
+$4\times 4$ matrix under row and column permutations and $\beta$ has its columns in sorted order, which
+gives $1{,}228{,}692$ pairs. For each pair, \texttt{twolevel.py} tests representatives until
+it finds a zero-excess relabelling or exhausts all $864$. The integer weights give exact
+small integer cycle sums. A positive simple cycle mean is at least $1/7$, so the
+$10^{-9}$ comparison separates it from zero. Twelve pairs have no zero-excess relabelling,
+and these fall into six orbits. The script \texttt{twolevel\_certify.py} checks $864$ exact
+cycle certificates for each orbit representative. Theorem~\ref{thm:cycle} gives the matching
+optima. The type test and counts in part~2 are checked by \texttt{paper\_checks.py}.
+A separate integer implementation independently recovered the same six orbits from all
+$1{,}228{,}692$ representatives.
+\end{proof}
+
+\begin{remark}\label{rem:triple}
+That all six orders of $(P,Q,R)$ occur, and that $E_\pi$ has the same distribution over relabellings in
+each of them, suggests a formulation in which the two factors and the product enter symmetrically, as
+they do in the trilinear form $\sum a_{ih}b_{hj}c_{ji}$. We have no
+proof of Theorem~\ref{thm:two} other than the enumeration. The obstruction is unstable in one direction:
+changing any single one of the $32$ levels of the pair of Example~\ref{ex:cert} makes it unobstructed,
+whereas perturbing all exponents by up to $0.2$ of a level left the pair obstructed in $100$ of $100$
+trials.
+\end{remark}
+
+\begin{remark}\label{rem:winograd}
+For the Winograd variant the scaling parts of the ghost monomials are not all differences of two vertex
+values, and we computed the excess by linear programming over all $1{,}728$ relabellings. The input of
+Theorem~\ref{thm:four} then has smallest excess $L/2$ instead of $L$, and the six classes of
+Theorem~\ref{thm:two} have smallest excess $1/2$ as before. Both remain obstructed. We did not classify
+two-level inputs for the Winograd variant.
+\end{remark}
+
+\subsection{How common are obstructed inputs?}
+
+Table~\ref{tab:stats} reports, for four families of random level matrices, how often some relabelling
+has excess zero. Obstructed inputs are rare but present in every family, whereas the natural blocking
+alone, or the natural blocking with the four block-level variants that suffice for scalars, fails for
+most inputs. In larger samples, $175$ of $72{,}000$ inputs with uniform exponents ($0.24\%$) and $34$ of
+$72{,}000$ inputs with integer levels $0,\dots,8$ ($0.05\%$) were obstructed. The excess of the obstructed
+random inputs was at most $0.042$ of the spread in the samples of Table~\ref{tab:stats}.
+Theorems~\ref{thm:four} and~\ref{thm:two} give larger values on structured inputs.
+
+\begin{table}
+\centering
+\caption{Percentage of random $4\times 4$ inputs for which a relabelling of excess zero exists,
+$3{,}000$ inputs per family (\texttt{stats.py}). The last two families carry additional noise.}
+\label{tab:stats}
+\begin{tabular}{lrrr}
+\toprule
+Family of level matrices & all $864$ & four block variants & natural blocking \\
+\midrule
+uniform exponents & $99.83$ & $14.97$ & $4.93$ \\
+integer levels $0,\dots,8$ & $99.97$ & $23.97$ & $6.20$ \\
+one large entry per row and column & $99.77$ & $16.60$ & $5.37$ \\
+graded rows and columns & $99.97$ & $79.90$ & $65.13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Binary64 experiments}
+
+\begin{table}
+\centering
+\caption{Binary64 error $\eta$ on dense $4\times4$ inputs. Each interval gives the range,
+over input draws, of the smallest error found among the tested schedules and scalings.
+The columns involving $u=2^{-53}$ give the nominal ghost-amplification scale.}
+\label{tab:float4}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rllll}
+\toprule
+$L$ & four-level input & $2^{L}u$ & two-level input $(P,Q)$ & $2^{L/2}u$ \\
+\midrule
+$20$ & $[0.5,\,5.0]\times 10^{-11}$ & $1.2\times 10^{-10}$ & $[1.2,\,1.5]\times 10^{-14}$ & $1.1\times 10^{-13}$ \\
+$40$ & $[1.3,\,5.2]\times 10^{-5}$ & $1.2\times 10^{-4}$ & $[1.4,\,2.4]\times 10^{-11}$ & $1.2\times 10^{-10}$ \\
+$64$ & $[0.07,\,0.24]$ & $>1$ & $[2.9,\,5.3]\times 10^{-8}$ & $4.8\times 10^{-7}$ \\
+$100$ & not run & & $[0.6,\,8.2]\times 10^{-3}$ & $0.13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entries have independent random signs and mantissas $m$ uniform in $[1,2)$, multiplied
+by the prescribed level powers. The two-level experiment uses a common power-of-two
+normalization for each input matrix. The exact reference uses rational arithmetic on
+the binary64 operands, and the error is
+\[
+ \eta=\max_{i,j}\frac{|\widehat c_{ij}-c_{ij}|}{G_{ij}}.
+\]
+The four-level experiment used $864$ representatives and five draws per value of $L$.
+The two-level experiment used both orientations of every peak representative, hence $1{,}728$
+schedules and three draws. Each schedule was tried with no scaling, with a dyadic scaling
+obtained by rounding an optimizer for the nominal levels, and with six random perturbations.
+The twenty schedules giving the smallest errors were each tried with $300$ further
+perturbations. The mantissas enter the measured errors but were omitted in computing the
+nominal scales. For these comparisons and the $3+1$ experiment, the classical baseline uses
+CPython~3.12's built-in \texttt{sum} on rounded products. Its largest error in Table~\ref{tab:float4}
+was about $1.6\times10^{-16}$. The $6\times6$ classical baseline in Table~\ref{tab:float6}
+instead accumulates rounded products explicitly from left to right.
+The measured minima generally grew with $L$ (Table~\ref{tab:float4}).
+
+\paragraph{Fifty bits of excess with correctly rounded outputs.}
+Set $L=100$ and take $a_{ij}=2^{LP_{ij}}$ and $b_{ij}=2^{LQ_{ij}}$ with $P,Q$ from
+Theorem~\ref{thm:two}. All signs are positive and all mantissas equal one.
+Every balanced relabelling leaves at least $50$ bits of excess. Use the relabelling of
+Example~\ref{ex:cert}, with the following permutations and exponents, listed in execution
+order (half $0$ first).
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+\toprule
+\text{axis}&\text{original labels}&\text{power-of-two exponents}\\
+\midrule
+\text{row}&(0,1,2,3)&r=(0,0,0,-50)\\
+\text{inner}&(0,2,1,3)&t=(-50,0,0,0)\\
+\text{column}&(0,2,3,1)&s=(0,0,0,0)\\
+\bottomrule
+\end{array}
+\]
+For this schedule, reconstruct the four output blocks in the displayed order of
+Section~\ref{sec:setting} and undo the row shifts. All $16$ outputs equal the correctly
+rounded values of the corresponding exact integers. The exact-reference error is
+$\eta\approx 7.88861\times10^{-31}$. Thus the $50$ bits quantify the size of an intermediate
+monomial even in a computation that attains the best binary64 rounding in every output
+(\texttt{review\_checks.py}).
+
+\section{Exact zeros}\label{sec:zeros}
+
+If $M_{ij}=0$, every genuine product at $(i,j)$ has a zero factor. Classical multiplication
+returns zero at once. A Strassen schedule may route nonzero ghost monomials to this position.
+A nonzero binary64 residue then violates \eqref{eq:classical} for any finite $c$, since
+$G_{ij}=0$. Conversely, the two occurrences of a ghost can cancel exactly. The absence of
+structurally nonzero ghosts is a sufficient test for an exact zero \cite{companion}. We call
+it the \emph{path criterion} and test exactness directly below.
+
+\begin{definition}\label{def:exact}
+A \emph{pattern pair} specifies which entries of $A$ and $B$ are zero and which are nonzero.
+A relabelling, with a chosen reconstruction order, is \emph{exact for the pattern} if it returns
+zero at every structural zero for every assignment of finite binary64 values having the specified
+patterns and finite intermediate results. Either sign of zero counts as zero. A pattern is
+\emph{zero-obstructed} if every allowed choice of relabelling and order has an assignment on which
+at least one structural zero fills.
+\end{definition}
+
+The assignment witnessing fill may depend on the relabelling and order. In this section all
+experiments use unscaled operands unless explicitly indicated. On a domain invariant under a
+fixed dyadic scaling and its inverse, exact scaling reparametrizes the assignments with the
+given pattern. Restoring a representable power-of-two factor preserves zero. On finite-exponent
+hardware this argument requires exact scaling in both directions and admissible intermediate
+ranges. A particular assignment's fill can change under a scaling, as the example below shows.
+
+\paragraph{A symbolic test.} We represent every computed quantity as a term built from the nonzero
+entries with rounded additions and multiplications, and simplify it with the rules
+$\fl(x+0)=x$, $\fl(0\cdot x)=0$, $\fl(x-x)=0$, commutativity of rounded addition and multiplication, and
+$\fl((-x)y)=-\fl(xy)$, $\fl((-x)+(-y))=-\fl(x+y)$. These identities hold with a
+symmetric rounding mode. A term that reduces to zero proves exactness for all admissible values.
+For every other term we search for a concrete binary64 assignment with a nonzero residue.
+In a validation run, the test proved $1{,}370{,}748$ outputs exact. Each stayed zero on eight
+random assignments. Among the remaining $326{,}148$ outputs, all but $2{,}656$ filled on at
+least one of the eight assignments.
+
+We consider three conventions. The first uses the left-to-right reconstruction of
+Section~\ref{sec:setting}. The second permits a choice among the $15$ binary summation trees
+on the four signed terms of each diagonal block, sharing the choice across that block.
+The third permits a separate tree for each output entry. A tree chosen from a pattern must
+work for every admissible assignment of its nonzero entries.
+
+\subsection{Scalar inputs}
+
+\begin{proposition}\label{prop:scalarzero}
+For $n=1$, the product has a structural zero for $221$ of the $256$ pattern pairs. Exactly $20$ pattern
+pairs are zero-obstructed under each of the three conventions. They are the pairs in which
+$A$ has a zero row and a full row and $B$ has at least three nonzero entries, together with
+the pairs in which $B$ has a zero column and a full column and $A$ has at least three nonzero entries.
+\end{proposition}
+
+\begin{proof}
+Let row $0$ of $A$ vanish and let both entries of row $1$ be nonzero. Under any relabelling one of the
+two outputs of row $0$ lies in a diagonal block. For the natural labelling it is
+$c_{00}=M_1+M_4-M_5+M_7$ with $M_5=0$, that is,
+\[
+\widehat{c}_{00}=\fl\bigl(\fl(X+Y)-Z\bigr)
+\]
+with
+\[
+X=\fl(a_{11}\fl(b_{00}+b_{11})),\qquad Y=\fl(a_{11}\fl(b_{10}-b_{00})),\qquad Z=\fl(a_{11}\fl(b_{10}+b_{11})).
+\]
+If at most one of $b_{00},b_{10},b_{11}$ is nonzero, the terms reduce to $0$ or to signed
+copies of the same rounded product and cancel. With several nonzeros the cancellation can use
+distributivity. For example, interpret the decimals
+\[
+ A=\begin{pmatrix}0&0\\0.1&0.1\end{pmatrix},\qquad
+ B=\begin{pmatrix}0&0.1\\0.3&0.9\end{pmatrix}
+\]
+as their nearest binary64 values. The natural schedule returns $(2^{-56},0)$ in the first row.
+The same fixed order leaves a nonzero in that row for all eight scalar relabellings
+(\texttt{scalar\_witness.py}). Doubling the second column of $B$, applying the
+natural schedule, and then halving the second output column gives $(0,0)$ in that row
+(\texttt{review\_checks.py}).
+
+For the classification, \texttt{scalar\_orders.py} finds, for every one of the twenty
+specified patterns and every relabelling, an output that fills for some assignment under
+each permitted tree. The assignment may vary with the tree. For the other $201$ pattern
+pairs having a structural zero, \texttt{scalar\_fill.py} finds a fixed-order relabelling
+whose expression trees reduce to zero at every structural zero.
+\end{proof}
+
+The path criterion rejects every relabelling on $50$ of the $256$ patterns. Only $20$ are
+zero-obstructed. A ghost's two occurrences can pass through identical rounded operations and
+cancel exactly.
+
+\subsection{$4\times 4$ inputs}
+
+\begin{theorem}\label{thm:zero}
+For $n=2$ and the fixed reconstruction order, the zero-obstructed pattern pairs form
+$4{,}584$ orbits under permutations of rows, inner indices and columns. They contain
+$11{,}223{,}536$ of the $2^{32}$ pattern pairs ($0.26\%$) and are closed under
+$(A,B)\mapsto(B^{\top},A^{\top})$.
+\begin{enumerate}
+\item Allowing a fixed tree per output block leaves $4{,}150$ zero-obstructed orbits.
+Allowing a fixed tree per scalar output leaves $4{,}094$.
+\item If $A$ or $B$ has the pattern of a permutation matrix, an exact relabelling exists.
+\item In $2{,}516$ orbits $A$ has a zero row and in $899$ it has a zero column. The numbers
+for $B$ are $899$ and $2{,}516$. In $209$ orbits ($205{,}440$ pattern pairs, $0.005\%$) neither matrix has a zero row or a zero
+column, and $145$ of these are zero-obstructed under all three conventions.
+\item Every zero-obstructed pattern pair has at least three structural zeros in its product, and between
+$10$ and $28$ nonzero entries in $A$ and $B$ together.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Verification]
+The script \texttt{fill.py} applies the symbolic test to the $1{,}228{,}692$ pairs of representatives
+described after Theorem~\ref{thm:two}. The product has no structural zero for $99{,}522$ of
+them. For $1{,}114{,}397$ pairs a relabelling is proved exact. The remaining $14{,}773$ pairs
+lie in $4{,}584$ orbits (\texttt{fill\_verify.py}). For each orbit representative, $30$ binary64 assignments supplied
+at least one fixed-order witness for each of the $1{,}728$ oriented relabellings. For the other
+conventions the implementation records the failing entries separately for each block, tree,
+assignment and relabelling, as required by the quantifiers in Definition~\ref{def:exact}.
+The symbolic certificates and numerical witnesses give matching classifications.
+\end{proof}
+
+An example without zero rows or columns, with $14$ nonzero entries, which is zero-obstructed for the
+fixed order of additions, is
+\[
+A:\ \begin{pmatrix}0&0&\ast&\ast\\0&\ast&0&\ast\\0&\ast&\ast&0\\\ast&0&0&0\end{pmatrix},\qquad
+B:\ \begin{pmatrix}\ast&\ast&\ast&\ast\\0&0&0&\ast\\0&0&0&\ast\\0&0&0&\ast\end{pmatrix},
+\]
+where $\ast$ marks a required nonzero. With a suitable fixed summation tree in each output
+block, $72$ of the $1{,}728$ relabellings are exact for this pair (\texttt{fill\_one.py}).
+The patterns without zero rows or columns that remain zero-obstructed under all three conventions have at least $15$
+nonzero entries (\texttt{fill\_query.py}). For comparison, when $A$ is a permutation pattern the
+path criterion admits no relabelling for $2{,}696$ of the $65{,}536$ patterns of $B$, whereas by
+statement~2 an exact relabelling always exists.
+
+\section{Results for $6\times 6$ matrices}\label{sec:six}
+
+\begin{theorem}\label{thm:six}
+Let $\alpha=2I_6$ and
+\[
+\beta=\begin{pmatrix}
+1&0&1&2&0&0\\ 2&2&0&1&0&0\\ 1&2&2&0&0&0\\ 1&0&2&1&1&1\\ 2&2&0&0&2&2\\ 0&2&1&1&2&2
+\end{pmatrix},
+\]
+let $L>0$, $\lvert a_{ij}\rvert=2^{L\alpha_{ij}}$ and $\lvert b_{ij}\rvert=2^{L\beta_{ij}}$. Then
+$E_\pi(A,B)\ge L/2$ for each of the $864{,}000$ relabellings, with equality for $2{,}140$ of them. The
+median over relabellings is $5L/3$ and the largest value is $2L$. Thus $\Est(A,B)=L/2$, a quarter of the
+spread.
+\end{theorem}
+
+\begin{proof}[Verification]
+The script \texttt{verify6.py} evaluates Theorem~\ref{thm:cycle} by Karp's recurrence for each
+representative. All pre-division path sums for this input are exactly representable integers.
+Corollary~\ref{cor:cert} implies that a cycle mean below $1/2$ is at most $4/9$. A separate
+integer calculation over all $864{,}000$ classes recovered the minimum and its multiplicity.
+A linear program in the $18$ scaling variables, solved for $60$ minimizing and $240$ randomly
+chosen representatives, agreed with the recurrence to within $4\times10^{-8}$.
+\end{proof}
+
+\paragraph{Search.} A local search on exponents in $[0,1]$ maximises the smallest excess
+over an active set of relabellings
+and periodically re-enumerates all classes (\texttt{search6.py}). It reached obstructed inputs from each of
+twelve random starts within thirty minutes, with $\Est$ between $0.11$ and $0.22$ of the spread and still
+increasing when stopped. For the best of them, with $\Est=0.219$ of the spread, only $22$ relabellings
+attain the minimum. With $\alpha=2I_6$ and independent random levels in $\{0,1,2\}$ for $\beta$, $10$ of
+$521$ inputs were obstructed, with excess between a quarter and a half of a level. For
+$\alpha=I_6$ and levels in $\{0,1\}$ for $\beta$, all $760$ samples had zero excess. Among $180$ unstructured random inputs, one was obstructed, with an
+excess of $10^{-4}$ of the spread. For comparison, at $4\times 4$ the family with $\alpha$ a multiple of
+the identity has $14$ obstructed inputs in $4{,}000$ with two levels and $25$ in $4{,}000$ with three.
+
+\paragraph{Binary64.} For each of the $864{,}000$ representatives we fixed the leaf order
+and the output reconstruction from Section~\ref{sec:setting}. We ran that schedule unscaled
+and with exponents obtained by multiplying the optimal partner differences for the nominal
+levels by $L$ and rounding to integers. For the search example the exponents of the generated
+inputs are themselves rounded to integers before the random mantissas are applied.
+Table~\ref{tab:float6} reports the best observed errors within these two sets of computations.
+The nominal quantity $u2^{\Est}$ provides a scale for comparison.
+
+\begin{table}
+\centering
+\caption{Binary64 error $\eta$ against the exact rational product. Each interval spans the
+minima from two input draws over $864{,}000$ tested schedules (\texttt{float6.py}).
+The interval endpoints are rounded. The largest classical error over the ten runs was $2.56\times10^{-16}$ to three significant
+figures. The last column uses the nominal exponent levels.}
+\label{tab:float6}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrlll}
+\toprule
+Input & $L$ & rounded nominal scales & no scaling & $2^{\Est}u$ \\
+\midrule
+Theorem~\ref{thm:six} & $20$ & $[2.14,4.41]\,10^{-14}$ & $[0.876,1.28]\,10^{-11}$ & $1.1\,10^{-13}$ \\
+ & $40$ & $[1.98,3.79]\,10^{-11}$ & $[2.23,4.48]\,10^{-6}$ & $1.2\,10^{-10}$ \\
+ & $60$ & $[3.35,3.45]\,10^{-8}$ & $[0.0840,0.139]$ & $1.2\,10^{-7}$ \\
+Search, $\Est\approx0.219L$ & $100$ & $[2.44,2.71]\,10^{-10}$ & $[0.469,2.51]\,10^{-7}$ & $4.4\,10^{-10}$ \\
+ & $200$ & $[1.03,1.25]\,10^{-3}$ & $[0.0558,0.104]$ & $1.7\,10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Unbalanced splits}\label{sec:unbalanced}
+
+To split $N=a+b$, $a\ge b>0$, embed each input in a matrix of order $2a$ by adding
+$a-b$ zero rows and columns. On each axis one half holds $a$ genuine labels and the other
+holds the remaining $b$ plus padding. A monomial with a padded factor vanishes, and an output
+with a padded row or column is discarded. Proposition~\ref{prop:bound} and
+Theorem~\ref{thm:cycle} apply to the remaining outputs and monomials with $n=a$.
+For the split $(N-1)+1$, only one paired position on each axis contains two genuine labels.
+The relevant graph has at most four vertices, as in the scalar case, with parallel arcs
+arising from different within-block positions.
+
+\paragraph{Observed zero-excess splits.} The padding experiments concern dense inputs.
+\begin{itemize}
+\item The $4\times 4$ inputs of Theorems~\ref{thm:four} and~\ref{thm:two} (all six classes), and two
+further obstructed inputs with integer levels, have a relabelling of excess zero for the split $3+1$
+(\texttt{pad6.py}).
+\item All $209$ obstructed inputs among the $144{,}000$ random $4\times 4$ inputs of
+Section~\ref{sec:four} have one as well, and a search that maximises the smallest excess over the
+$6{,}912$ relabellings of the split $3+1$ did not find an input with positive excess
+(\texttt{pad\_random.py}).
+\item In the $6\times6$ padding experiment, all $22$ tested obstructions (ten from the
+$\alpha=2I_6$ family and twelve from the search) have a relabelling of excess zero for the
+split $5+1$ (\texttt{rescue6.py}). Both inputs of Table~\ref{tab:float6} also have one for
+the split $4+2$ (\texttt{pad\_family.py}).
+\item In binary64, the input of Example~\ref{ex:cert} with the split $3+1$ and no scaling at all gave
+$\eta\le 7.4\times 10^{-16}$ for $L=20,40,64,100,200$ (\texttt{pad6\_float.py}).
+\end{itemize}
+
+\begin{proposition}\label{prop:pruned}
+Let $N=a+b$ with $a\ge b>0$. For otherwise dense inputs, one padded Strassen step with
+classical leaves uses $N^3-b^3$ scalar multiplications after dropping products with an
+identically zero factor or with no retained destination. The count holds for all eight
+orientations of the three splits.
+\end{proposition}
+
+\begin{proof}
+Fix a triple $(x,z,y)$ of positions in the padded row, inner and column halves. Let
+$R,K,S\subset\{0,1\}$ list the halves with a genuine label at these positions.
+Each set is $\{0\}$, $\{1\}$ or $\{0,1\}$. Write $U_m,V_m,W_m$ for the block indices
+in the left form, the right form and the destinations of $M_m$, respectively, in
+Section~\ref{sec:setting}. The local product for $M_m$ is retained exactly when
+\[
+ U_m\cap(R\times K)\ne\varnothing,\qquad
+ V_m\cap(K\times S)\ne\varnothing,\qquad
+ W_m\cap(R\times S)\ne\varnothing.
+\]
+The following counts follow by applying these three tests to the seven products.
+The number of configurations includes the choice of half for every singleton.
+\[
+\begin{array}{lrrrr}
+\toprule
+\text{number of axes with two labels} &0&1&2&3\\
+\text{number of configurations} &8&12&6&1\\
+\text{classical products }|R||K||S| &1&2&4&8\\
+\text{retained Strassen products in each configuration} &1&2&4&7\\
+\bottomrule
+\end{array}
+\]
+For example, if $R=K=S=\{0\}$ only $M_1$ contributes to the retained entry.
+If $R=\{0\}$ and $K=S=\{0,1\}$, the products $M_1,M_3,M_5,M_7$ contribute. The
+classical counts sum to $N^3$, since each triple of genuine row, inner and column
+labels occurs once. Each axis has exactly $b$ positions with two labels, so there are
+$b^3$ triples in the last column. Each saves one multiplication.
+\end{proof}
+
+The split $3+1$ uses $63$ products in place of $64$, $5+1$ uses $215$ in place of
+$216$, and $4+2$ uses $208$ in place of $216$. These are arithmetic counts. Elapsed time
+also depends on additions, data movement and how the relabelling is selected.
+
+\section{Conclusions and open questions}\label{sec:open}
+
+The scalar construction and the block obstruction give different answers to the same
+magnitude question. A scalar route can control all four outputs. In a balanced block
+step, two entries can impose incompatible demands on the same partner difference.
+A directed cycle measures the conflict exactly after optimizing the diagonal scaling for
+a fixed relabelling. At $4\times4$, six orbits describe every such conflict among
+two-level inputs. At $6\times6$, a single explicit pair suffices to prove that the
+obstruction persists. The $50$-bit example shows why a theorem about actual forward
+error needs information about rounding and cancellation beyond the magnitudes of routed
+terms. The sparse classification makes that dependence explicit for structural zeros.
+
+Several questions remain.
+\begin{enumerate}
+\item Can the six orders of $(P,Q,R)$ in Theorem~\ref{thm:two} be derived from the structure
+of the formulas? Which patterns give the maximal excess at larger sizes or with more
+than two input levels? At $6\times6$ the example supplies a lower bound of one quarter
+of the exponent spread. The $N=8$ balanced problem already has about $2.4\times10^9$
+peak-equivalence classes.
+\item Does a $3+1$ split always attain zero excess on dense $4\times4$ inputs? More
+generally, how large can the saving $b^3$ be while preserving zero excess, and what are
+the costs of finding and executing the split? The sparse exact-zero question under
+padding is also open.
+\item Can a family of floating-point inputs force a large returned error across all
+admissible choices? Which hypotheses on the signs, mantissas and arithmetic range
+suffice? The sampled schedule minima in Tables~\ref{tab:float4} and~\ref{tab:float6}
+give finite experiments on this question.
+\item How do the obstructions change when the schedule allows general changes of basis
+\cite{karstadt,dumas}, compensated arithmetic, or new relabellings and scalings at each
+level of recursion? For the Winograd variant the present experiments cover seven inputs.
+\end{enumerate}
+
+\appendix
+
+\section{Reproducibility}\label{sec:repro}
+
+The accompanying repository provides Python source, saved search data and representative
+command outputs. From the block study directory, run
+\texttt{python code/review\_checks.py} for the correctly rounded $50$-bit example,
+the sparse scaling witness and all $27$ local padding counts. This check uses the Python
+standard library. The larger runs use NumPy and SciPy. The block study's
+\href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/block-obstructions}{repository guide}
+lists the commands and data files for each result.
+
+The scripts \texttt{blockgap.py}, \texttt{cyclegap.py} and \texttt{probe.py} implement
+the linear program, cycle enumeration and Karp recurrence.
+\texttt{worked\_example.py} prints the short certificates in Sections~\ref{sec:cycle}
+and~\ref{sec:four}. \texttt{paper\_checks.py} derives the monomial counts, checks the
+relabelling symmetries, and counts the patterns in Theorem~\ref{thm:two}.
+The sparse classification uses \texttt{fill.py} and \texttt{fill\_verify.py}.
+The revised $6\times6$ binary64 sweep measures errors against exact rational products
+and absolute dot products. It compares candidate binary64 outputs with rational error
+thresholds and evaluates the minimizing errors as exact fractions before printing them.
+
+\paragraph{Project and computational assistance.}
+This manuscript extends Xiaoyan He's 2023 undergraduate project \cite{he2023}.
+Claude (Anthropic) assisted with the initial manuscript, searches and code.
+Codex (OpenAI) assisted with mathematical and computational review, the revised
+experiments and publication editing. The independent checks of the dense $4\times4$
+enumeration and the $6\times6$ example are recorded in their verification paragraphs.
+For the sparse classification, the review checked archived orbit counts and selected
+witnesses. The original exhaustive computation is described in Section~\ref{sec:zeros}.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt}
+
+\bibitem{ballard} G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz and O. Schwartz,
+\href{https://arxiv.org/abs/1507.00687}{Improving the numerical stability of fast matrix multiplication},
+\emph{SIAM J. Matrix Anal. Appl.} 37 (2016), 1382--1418.
+
+\bibitem{binilotti} D. Bini and G. Lotti, Stability of fast algorithms for matrix multiplication,
+\emph{Numer. Math.} 36 (1980), 63--72.
+
+\bibitem{brent} R. P. Brent, Algorithms for matrix multiplication, Technical Report STAN-CS-70-157,
+Computer Science Department, Stanford University, March 1970.
+
+\bibitem{butkovic} P. Butkovi\v{c}, \emph{Max-linear Systems: Theory and Algorithms}, Springer Monographs
+in Mathematics, Springer, London, 2010.
+
+\bibitem{castrapel} R. R. Castrapel and J. L. Gustafson, Precision improvement method for the
+Strassen/Winograd matrix multiplication method, United States Patent 7,209,939, 24 April 2007
+(application published as US 2004/0010533).
+
+\bibitem{companion} Computational mathematics student--agent team,
+\href{https://github.com/XiaoyanHe0713/strassen_algorithm/blob/main/research/scalar-scaling/paper.pdf}{When
+scaling can save Strassen's seven products: an entrywise result for scalar $2\times2$
+multiplication}, companion manuscript in this repository, December 2026.
+
+\bibitem{dalberto} P. D'Alberto, The better accuracy of Strassen--Winograd algorithms (FastMMW),
+\emph{Adv. Linear Algebra Matrix Theory} 4 (2014), 9--39.
+
+\bibitem{ddhk} J. Demmel, I. Dumitriu, O. Holtz and R. Kleinberg, Fast matrix multiplication is stable,
+\emph{Numer. Math.} 106 (2007), 199--224.
+
+\bibitem{desilva} H. De Silva, J. L. Gustafson and W.-F. Wong, Making Strassen matrix multiplication
+safe, in \emph{Proc. 25th IEEE Int. Conf. on High Performance Computing (HiPC)}, IEEE, 2018,
+pp.~173--182.
+
+\bibitem{dumas} J.-G. Dumas, C. Pernet and A. Sedoglavic, Strassen's algorithm is not optimally accurate,
+in \emph{Proc. 49th Int. Symp. on Symbolic and Algebraic Computation (ISSAC 2024)}, ACM, 2024,
+pp.~254--263.
+
+\bibitem{dumitrescu} B. Dumitrescu, Improving and estimating the accuracy of Strassen's algorithm,
+\emph{Numer. Math.} 79 (1998), 485--499.
+
+\bibitem{he2023} X. He,
+\href{https://github.com/XiaoyanHe0713/strassen_algorithm/blob/ec69f95db084cc531632e5dbce980f0ece6941d8/report.pdf}{Efficiency
+and stability of Strassen algorithm}, undergraduate project report, 2023.
+
+\bibitem{higham90} N. J. Higham, Exploiting fast matrix multiplication within the level 3 BLAS,
+\emph{ACM Trans. Math. Software} 16 (1990), 352--368.
+
+\bibitem{higham02} N. J. Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed., SIAM,
+Philadelphia, 2002.
+
+\bibitem{karp} R. M. Karp, A characterization of the minimum cycle mean in a digraph, \emph{Discrete
+Math.} 23 (1978), 309--311.
+
+\bibitem{karstadt} E. Karstadt and O. Schwartz, Matrix multiplication, a little faster, \emph{J. ACM} 67
+(2020), no.~1, Article~1.
+
+\bibitem{miller} W. Miller,
+\href{https://doi.org/10.1137/0204009}{Computational complexity and numerical stability},
+\emph{SIAM J. Comput.} 4 (1975), 97--107.
+
+\bibitem{schneider} H. Schneider and M. H. Schneider,
+\href{https://doi.org/10.1287/moor.16.1.208}{Max-balancing weighted directed graphs and matrix
+scaling}, \emph{Math. Oper. Res.} 16 (1991), 208--222.
+
+\bibitem{strassen} V. Strassen, Gaussian elimination is not optimal, \emph{Numer. Math.} 13 (1969),
+354--356.
+
+\bibitem{winograd} S. Winograd, On multiplication of $2\times 2$ matrices, \emph{Linear Algebra Appl.} 4
+(1971), 381--388.
+
+\end{thebibliography}
+
+\end{document}

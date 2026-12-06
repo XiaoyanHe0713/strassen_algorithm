@@ -1,0 +1,26 @@
+﻿witness A = [[0.0, 0.0], [0.1, 0.1]]  B = [[0.0, 0.1], [0.3, 0.9]]  (exact product row 0 is [0, 0])
+   swaps (row, inner, column) = (0, 0, 0): computed row 0 = [1.3877787807814457e-17, 0.0], row 1 = [0.03, 0.1]
+   swaps (row, inner, column) = (0, 0, 1): computed row 0 = [0.0, 2.7755575615628914e-17], row 1 = [0.030000000000000006, 0.10000000000000002]
+   swaps (row, inner, column) = (0, 1, 0): computed row 0 = [6.938893903907228e-18, 0.0], row 1 = [0.03, 0.1]
+   swaps (row, inner, column) = (0, 1, 1): computed row 0 = [0.0, -6.938893903907228e-18], row 1 = [0.029999999999999985, 0.1]
+   swaps (row, inner, column) = (1, 0, 0): computed row 0 = [0.0, -6.938893903907228e-18], row 1 = [0.029999999999999985, 0.1]
+   swaps (row, inner, column) = (1, 0, 1): computed row 0 = [6.938893903907228e-18, 0.0], row 1 = [0.03, 0.1]
+   swaps (row, inner, column) = (1, 1, 0): computed row 0 = [0.0, 2.7755575615628914e-17], row 1 = [0.030000000000000006, 0.10000000000000002]
+   swaps (row, inner, column) = (1, 1, 1): computed row 0 = [1.3877787807814457e-17, 0.0], row 1 = [0.03, 0.1]
+classical row 1: [0.03, 0.1]
+   route (0, 0, 0): output c_00 is computed as  + fl(a11*b11) + fl(a11*b10) + -fl(a11*fl(b10 + b11))
+   route (0, 0, 0): output c_01 is computed as  0
+   route (0, 0, 1): output c_01 is computed as  + fl(a11*fl(b01 + b10)) + -fl(a11*fl(b01 + -b11)) + -fl(a11*fl(b10 + b11))
+   route (0, 0, 1): output c_00 is computed as  0
+   route (0, 1, 0): output c_00 is computed as  + fl(a10*fl(b01 + b10)) + -fl(a10*b10) + -fl(a10*b01)
+   route (0, 1, 0): output c_01 is computed as  0
+   route (0, 1, 1): output c_01 is computed as  + fl(a10*b11) + fl(a10*fl(b01 + -b11)) + -fl(a10*b01)
+   route (0, 1, 1): output c_00 is computed as  0
+   route (1, 0, 0): output c_00 is computed as  0
+   route (1, 0, 0): output c_01 is computed as  + fl(a10*b11) + fl(a10*fl(b01 + -b11)) + -fl(a10*b01)
+   route (1, 0, 1): output c_01 is computed as  0
+   route (1, 0, 1): output c_00 is computed as  + fl(a10*fl(b01 + b10)) + -fl(a10*b10) + -fl(a10*b01)
+   route (1, 1, 0): output c_00 is computed as  0
+   route (1, 1, 0): output c_01 is computed as  + fl(a11*fl(b01 + b10)) + -fl(a11*fl(b01 + -b11)) + -fl(a11*fl(b10 + b11))
+   route (1, 1, 1): output c_01 is computed as  0
+   route (1, 1, 1): output c_00 is computed as  + fl(a11*b11) + fl(a11*b10) + -fl(a11*fl(b10 + b11))

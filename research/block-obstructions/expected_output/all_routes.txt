@@ -1,0 +1,2 @@
+﻿Strassen: 1728 labelled routes; smallest optimal gap 1.000000 L bits, largest 3.000000; routes with zero gap 0
+Winograd: 1728 labelled routes; smallest optimal gap 0.500000 L bits, largest 3.000000; routes with zero gap 0

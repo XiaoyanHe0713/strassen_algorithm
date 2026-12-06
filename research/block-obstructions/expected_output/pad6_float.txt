@@ -1,0 +1,7 @@
+﻿route rows [[0, 1, 2], [3, 4, 5]] inner [[0, 1, 3], [2, 4, 5]] cols [[0, 1, 3], [2, 4, 5]]: LP excess 0.000000 over 60 ghost paths with real inputs and outputs
+   scaling exponents (units of L): rows [-8.0, -8.0, -8.0, -8.0] cols [-8.0, -8.0, -8.0, -8.0] inner [-8.0, -8.0, -8.0, -8.0]
+   L = 20: worst componentwise error over 20 draws: padded Strassen with scaling 7.37e-16, without scaling 7.37e-16, classical 1.56e-16
+   L = 40: worst componentwise error over 20 draws: padded Strassen with scaling 7.22e-16, without scaling 7.22e-16, classical 1.46e-16
+   L = 64: worst componentwise error over 20 draws: padded Strassen with scaling 1.00e+00, without scaling 1.93e-16, classical 1.53e-16
+   L = 100: worst componentwise error over 20 draws: padded Strassen with scaling 1.00e+00, without scaling 2.63e-16, classical 1.28e-16
+   L = 200: worst componentwise error over 20 draws: padded Strassen with scaling 1.00e+00, without scaling 2.68e-16, classical 1.42e-16

@@ -1,0 +1,3 @@
+﻿nonzeros: 14 | structural zeros of the product: 9
+symbolically exact routes of 1728: fixed order 0; best order per block 72; best order per entry 72
+binary64, 60 draws: routes that filled at least once: fixed order 1728; unsafe for every block order 1656; unsafe for every entry order 1656; most routes filling in a single draw 1430

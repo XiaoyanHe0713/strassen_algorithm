@@ -1,0 +1,132 @@
+\section{A two-index contraction of dense four-way tensors}
+\label{sec:tensorapplication}
+
+Consider two linear maps represented in product bases. Their intermediate
+basis has labels $(s,t)$, and their external bases have labels $(i,j)$ and
+$(k,\ell)$. A data producer may store the external and intermediate indices
+interleaved. Composing the maps then requires the contraction
+\[
+  Z_{ijk\ell}=\sum_{s=0}^{S-1}\sum_{t=0}^{T-1}X_{isjt}\,Y_{skt\ell}.
+\]
+The example uses two unrestricted dense inputs. The experiments ask how much
+of the time goes into exposing a matrix product and what happens when a
+rectangular fast algorithm replaces the conventional product.
+
+\subsection{The index map and the cost of making it contiguous}
+
+Set $M=IJ$, $D=ST$, $N=KL$, and use zero-based indices. Define
+\[
+  u=iJ+j,\qquad v=sT+t,\qquad w=kL+\ell,\qquad
+  A_{uv}=X_{isjt},\quad B_{vw}=Y_{skt\ell}.
+\]
+Euclidean division by $J$, $T$, or $L$ recovers each pair of indices.
+Consequently
+\[
+   (AB)_{uw}=\sum_{v=0}^{D-1}A_{uv}B_{vw}
+            =\sum_{s,t}X_{isjt}Y_{skt\ell}=Z_{ijk\ell}.
+\]
+Splitting the two output indices in row-major order therefore returns the
+requested $(i,j,k,\ell)$ ordering directly. The three reindexings are
+coordinate permutations. Any bilinear algorithm for $(M,D,N)$ gives one for
+this contraction, and applying the inverse permutations gives the converse.
+Thus these two bilinear maps have the same rank. This statement concerns
+the multiplication map, whereas a low-rank decomposition of a particular
+input would be an additional assumption. Other contraction graphs and
+other scalings of the six extents require their own analysis.
+
+The implementation in \texttt{contract.py} permutes $X$ to $(i,j,s,t)$ and
+$Y$ to $(s,t,k,\ell)$, ensures contiguous storage, and then reshapes.
+With C-contiguous arrays in the original axis orders, both permutations
+require storage for contiguous copies at the tested sizes. Materializing
+them writes $8D(M+N)$ bytes of binary64 data and reads the same payload.
+For physically grouped input storage the same logical permutations are views. The grouped-layout measurements assume the producer supplies that layout. Reordering a newly interleaved input into grouped storage on every call would reintroduce conversion cost.
+At $(M,D,N)=(256,256,384)$ the difference is 1.25 MiB of extra input buffers.
+An unchanged operand can retain its packed representation across contractions
+with different partners. If the source of a copied operand changes, that
+copy must be refreshed.
+
+For the wide case, $I=J=S=T=L=16$ and $K=24$. The $2\times2\times3$ base
+partitions $i$ and $s$ into two groups of eight and $k$ into three groups
+of eight. Thus the eleven products in $A$ work on $128\times128$ matrices,
+in place of twelve classical block products. Appending $S$ gives 77 products
+on $64\times64$ leaves versus 96 classical blocks. Counting scalar
+multiplications with classical leaves therefore predicts savings of $1/12$
+and $19/96$ respectively, before additions, packing, and dispatch.
+
+\subsection{Measured cost of layout and recursion}
+
+The four cases start with all six extents equal to 16. The wide, deep, and
+tall cases change $K$, $S$, and $I$, respectively, to 24. Each round uses
+the same random binary64 tensors for all methods and for both physical
+layouts. We measured nine rounds per case after one warm-up, in shuffled
+method/layout order with one OpenBLAS thread. Direct \texttt{einsum} uses
+\texttt{optimize=False}, and its optimized comparator uses \texttt{optimize=True}.
+Both request the same C-order output. Raw times include the tensor-to-matrix
+step. Raw native times also include binding the operands and allocating the
+arena and output. Prepared times use existing matrix operands, and the
+native implementation also reuses its arena and output.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Pack alone ($\mu$s)}
+& \multicolumn{2}{c}{End-to-end BLAS} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Case & $(M,D,N)$ & Interleaved & Grouped & Grouped (ms) & Ratio [IQR] \\
+\midrule
+Wide   & $(256,256,384)$ & 67.0 & 1.19 & 0.84 & 1.56 [1.53, 1.60] \\
+Deep   & $(256,384,256)$ & 89.6 & 0.98 & 0.84 & 1.47 [1.44, 1.57] \\
+Tall   & $(384,256,256)$ & 66.9 & 1.18 & 0.86 & 1.50 [1.25, 1.73] \\
+Square & $(256,256,256)$ & 93.0 & 1.71 & 1.02 & 1.73 [1.38, 1.87] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column reports the median and interquartile range of the nine
+paired interleaved/grouped BLAS time ratios. The matrix dimensions and
+entries agree exactly within each pair. The isolated pack is a batch of 32
+calls on the same operands. Subtracting two end-to-end medians would give
+a different quantity, since allocation and cache conditions also change.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Wide case, interleaved inputs & Raw (ms) & Prepared (ms) \\
+\midrule
+Direct \texttt{einsum}           & 16.72 & --- \\
+Optimized \texttt{einsum}        &  1.61 & --- \\
+BLAS, allocating output          &  1.32 & 0.89 \\
+BLAS, reusable output            &  ---  & 0.90 \\
+Python $A$                       &  1.62 & 1.20 \\
+Native $A$                       &  1.50 & 1.00 \\
+Python $AS$                      &  2.59 & 1.99 \\
+Native $AS$                      &  1.67 & 1.17 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Across the wide, deep, tall, and square cases, the median paired times
+of prepared native $A,B,C,S$ were respectively $1.09$, $1.15$, $1.24$,
+and $1.03$ times those of prepared BLAS with reusable output for the
+interleaved-source measurements. Appending $S$ raised those ratios to
+$1.31$, $1.39$, $1.48$, and $1.24$. At these sizes the block product
+savings did not pay for the extra work. A fused implementation poses a
+different performance question. Matthews integrates tensor-to-matrix
+reordering into BLIS packing, and Huang, Matthews, and van de Geijn use
+a block-scatter representation to fuse that operation with Strassen.
+The latter study reports speedups on its own kernels and machines. See
+\href{https://doi.org/10.1137/16M108968X}{Matthews (2018)} and
+\href{https://doi.org/10.1137/17M1135578}{Huang et al.\ (2018)}.
+
+For a small case with six different extents, the test computes all 168
+outputs with exact Python integer sums of 30 products. Direct and optimized
+\texttt{einsum}, BLAS, and six one- or two-level words agree entrywise on
+both layouts using exactly representable operands. For the timed normal
+inputs the largest Frobenius difference relative to direct binary64
+\texttt{einsum} was $1.22\times10^{-15}$ or less, across all shapes, layouts,
+and backends. This latter comparison measures agreement between floating-point
+computations. Reproduction commands are \texttt{python -m unittest test\_contract}
+and \texttt{python benchmark\_contract.py --native} after building the native
+library. The per-round samples, quantiles, and machine settings accompany the code.

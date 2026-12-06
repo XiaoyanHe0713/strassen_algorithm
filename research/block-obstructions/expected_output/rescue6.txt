@@ -1,0 +1,1 @@
+﻿6x6 obstructions tested: 22; rescued by a 5+1 split (zero excess): 22

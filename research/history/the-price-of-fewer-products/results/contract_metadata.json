@@ -1,0 +1,72 @@
+{
+  "seed": 2045331,
+  "rounds": 9,
+  "python": "3.12.10",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+  "numpy": "2.5.4",
+  "threadpools": [
+    {
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "num_threads": 1,
+      "architecture": "Haswell",
+      "threading_layer": "pthreads"
+    }
+  ],
+  "native": true,
+  "cases": {
+    "wide": [
+      [
+        16,
+        16,
+        16,
+        16,
+        24,
+        16
+      ],
+      "A",
+      "AS"
+    ],
+    "deep": [
+      [
+        16,
+        16,
+        24,
+        16,
+        16,
+        16
+      ],
+      "B",
+      "BS"
+    ],
+    "tall": [
+      [
+        24,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "C",
+      "CS"
+    ],
+    "square": [
+      [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "S",
+      "SS"
+    ]
+  },
+  "axis_order": "I,J,S,T,K,L",
+  "equation": "isjt,sktl->ijkl",
+  "method": "fresh standard normal float64 inputs per paired round, shuffled methods and layouts; same values across layouts; one unrecorded warmup round per shape; FLOP-independent checks outside timing; times include output allocation except native_prepared and blas_prepared_out"
+}

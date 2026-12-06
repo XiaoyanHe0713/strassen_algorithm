@@ -1,0 +1,22 @@
+﻿scalar 2x2: 221 of 256 pattern pairs have a structural zero in the product
+   no exact relabelling with the fixed order of additions: 20; none with any order of additions: 20
+   nonzeros 5: A [[0, 0], [1, 1]] B [[0, 1], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[0, 0], [1, 1]] B [[1, 0], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[0, 0], [1, 1]] B [[1, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[0, 0], [1, 1]] B [[1, 1], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[0, 1], [1, 1]] B [[0, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[0, 1], [1, 1]] B [[1, 0], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 0], [1, 1]] B [[0, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 0], [1, 1]] B [[1, 0], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 0]] B [[0, 1], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 0]] B [[1, 0], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 0]] B [[1, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 0]] B [[1, 1], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 1]] B [[0, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [0, 1]] B [[1, 0], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [1, 0]] B [[0, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 5: A [[1, 1], [1, 0]] B [[1, 0], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 6: A [[0, 0], [1, 1]] B [[1, 1], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 6: A [[1, 1], [0, 0]] B [[1, 1], [1, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 6: A [[1, 1], [1, 1]] B [[0, 1], [0, 1]] | routes that filled in binary64: 8 of 8 | holds for any order: True
+   nonzeros 6: A [[1, 1], [1, 1]] B [[1, 0], [1, 0]] | routes that filled in binary64: 8 of 8 | holds for any order: True

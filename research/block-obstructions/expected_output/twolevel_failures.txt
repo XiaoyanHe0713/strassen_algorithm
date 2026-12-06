@@ -1,0 +1,31 @@
+﻿12 failing representatives -> 6 classes up to relabelling
+
+A exponents [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]]
+B exponents [[1, 0, 0, 0], [0, 1, 1, 0], [0, 1, 0, 1], [0, 0, 1, 1]]   (4 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)
+
+A exponents [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]]
+B exponents [[1, 1, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]   (4 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)
+
+A exponents [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]]
+B exponents [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]   (1 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)
+
+A exponents [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]]
+B exponents [[1, 1, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]   (1 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)
+
+A exponents [[0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 0, 0]]
+B exponents [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]   (1 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)
+
+A exponents [[0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 0, 0]]
+B exponents [[1, 0, 0, 0], [0, 1, 1, 0], [0, 1, 0, 1], [0, 0, 1, 1]]   (1 representatives)
+  smallest excess over 864 routes: 1/2 of the level gap; distribution {'1/2': 138, '2/3': 138, '3/4': 6, '1': 582}
+  LP over all 1,728 labelled routes: Strassen form min 0.5000; Winograd form min 0.5000 (routes with zero excess: 0 and 0)

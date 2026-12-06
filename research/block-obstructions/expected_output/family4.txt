@@ -1,0 +1,2 @@
+﻿4x4, A = identity pattern, B random with 2 levels: 4000 inputs; no zero-excess relabelling for 14 (0.35%); smallest-excess values {0.5: 14}
+4x4, A = identity pattern, B random with 3 levels: 4000 inputs; no zero-excess relabelling for 25 (0.62%); smallest-excess values {0.25: 7, 0.3333: 1, 0.5: 17}

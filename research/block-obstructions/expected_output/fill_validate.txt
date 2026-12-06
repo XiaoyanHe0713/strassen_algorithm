@@ -1,0 +1,3 @@
+﻿validation on 150 random patterns x 1,728 routes x 8 draws:
+   outputs the symbolic test calls exact: 1370748; of these nonzero in binary64 at least once: 0 (must be 0)
+   outputs the symbolic test calls not exact: 326148; of these zero in all 8 draws: 2656

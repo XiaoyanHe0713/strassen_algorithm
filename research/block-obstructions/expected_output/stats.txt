@@ -1,0 +1,4 @@
+﻿uniform logs                     n=3000 | zero-gap route exists: all 864 routes 99.83%, four half-swaps 14.97%, fixed formula 4.93% | worst gap/spread: all 0.035, half-swaps 0.508, fixed 0.757
+integers 0..8                    n=3000 | zero-gap route exists: all 864 routes 99.97%, four half-swaps 23.97%, fixed formula 6.20% | worst gap/spread: all 0.042, half-swaps 0.500, fixed 0.750
+one large entry per row/column   n=3000 | zero-gap route exists: all 864 routes 99.77%, four half-swaps 16.60%, fixed formula 5.37% | worst gap/spread: all 0.024, half-swaps 0.723, fixed 0.863
+graded plus noise                n=3000 | zero-gap route exists: all 864 routes 99.97%, four half-swaps 79.90%, fixed formula 65.13% | worst gap/spread: all 0.006, half-swaps 0.101, fixed 0.151

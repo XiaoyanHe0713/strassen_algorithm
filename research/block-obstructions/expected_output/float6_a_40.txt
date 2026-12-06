@@ -1,0 +1,2 @@
+L = 40, draw 0, 864000 fixed representatives: classical 1.302085675256e-16 | selected shifts 1.975215344416e-11 (ties 2, first index 401785, nominal excess 0.500000) | unscaled 4.477002504236e-06 (ties 1, first index 775078) | minimum nominal excess 0.50000000 | nominal growth 2^20.0
+L = 40, draw 1, 864000 fixed representatives: classical 2.562452896723e-16 | selected shifts 3.788846436313e-11 (ties 6, first index 388225, nominal excess 0.500000) | unscaled 2.229015376720e-06 (ties 64, first index 185082) | minimum nominal excess 0.50000000 | nominal growth 2^20.0

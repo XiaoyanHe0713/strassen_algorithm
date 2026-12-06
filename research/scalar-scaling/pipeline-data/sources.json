@@ -1,0 +1,18 @@
+{
+  "bcsstk02": {
+    "producer": "John Lewis, Boeing Computer Services, 1982",
+    "description": "Statically condensed small oil-rig stiffness matrix",
+    "catalog": "https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/bcsstruc1/bcsstk02.html",
+    "download": "https://math.nist.gov/pub/MatrixMarket2/Harwell-Boeing/bcsstruc1/bcsstk02.mtx.gz",
+    "sha256_gzip": "cd27f10160c063ae16d07ec99efa61c02b83bb5689ef5009985194d2e59c238a",
+    "dimension": 66, "entries_stored": 2211, "symmetry": "symmetric"
+  },
+  "west0067": {
+    "producer": "Art Westerberg, University of Pittsburgh, 1983",
+    "description": "Five-component Cavett chemical process simulation",
+    "catalog": "https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/chemwest/west0067.html",
+    "download": "https://math.nist.gov/pub/MatrixMarket2/Harwell-Boeing/chemwest/west0067.mtx.gz",
+    "sha256_gzip": "228c55ac4746e8be7bb7f7e03e590d7066cdfe9ba9c06616dd19c04104ff6adb",
+    "dimension": 67, "entries_stored": 294, "symmetry": "general"
+  }
+}

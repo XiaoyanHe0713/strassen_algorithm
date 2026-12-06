@@ -1,0 +1,83 @@
+\section{Which large numbers reach a small output?}
+\label{sec:support}
+The undergraduate experiment multiplies the bottom rows of the left matrix and the right columns of the right matrix by a large factor. Some entries whose exact values stay fixed nevertheless lose digits. In the first graduate study, normalizing the exterior scales before recursion removed this amplification for binary powers. Here we keep the inputs in their original units and ask which \emph{raw schedules} carry a large scale into a small answer. This puts the numerical question on the same set of orders as the arithmetic optimization.
+
+\subsection{From term counts to scale intervals}
+Write the inputs as \(A_{ik}=2^{d_i}X_{ik}\) and \(B_{kj}=2^{f_j}Y_{kj}\), with integer exponents. For this analysis all three matrix dimensions divide into the prescribed block grid without padding. Take \(b_k\) to be the leaf inner dimension. Assume round-to-nearest binary arithmetic, a fixed conventional leaf reduction in both runs, exact exterior shifts, and finite normal values for every nonzero exact pre-rounding result of the actual floating-point operations in both evaluations, with no overflow or underflow. For Proposition 3, require a deterministic leaf schedule of correctly rounded binary primitives that commutes with a common power-of-two change in scale in this range, as in a conventional fixed-order multiply/add or fused multiply-add dot. For Proposition 4, model each leaf dot coefficient by at most \(b_k\) relative rounding factors, each \(1+\delta\), \(|\delta|\le u\). Standard sequential or fused multiply-add dot products satisfy this model. These hypotheses concern the executed arithmetic. The NumPy interface alone does not specify a particular BLAS reduction.
+
+A product path \(t=(t_1,\ldots,t_d)\) chooses one rank column at each level. Denote by \(I_t\) the set of coarse row blocks of \(X\) that occur in the path's left linear form, and by \(J_t\) the coarse column blocks of \(Y\) in the right form. For one level, project the nonzero rows of column \(t\) of \(U\) onto the row-block index, and those of \(V\) onto the column-block index. At several levels take all digit combinations, with the outer digit first. For a physical output \((i,j)\), let \(T_{ij}\) be the paths with a nonzero coefficient in \emph{every} output row of \(W\) addressed by its block digits. All support sets retain terms prior to algebraic cancellation.
+
+If \(i=a b_m+i_0,\ j=c b_n+j_0\), where \(b_m,b_n\) are the leaf output dimensions, \(I_t(i_0)\) denotes the physical rows \(a'b_m+i_0\) for \(a'\in I_t\). Define \(J_t(j_0)\) in the same way. Let \([l_{ij},h_{ij}]\) be the smallest interval containing
+\begin{equation}
+ d_\alpha+f_\beta-d_i-f_j,\qquad
+ t\in T_{ij},\quad\alpha\in I_t(i_0),\quad\beta\in J_t(j_0).
+ \label{eq:interval}
+\end{equation}
+The two endpoint searches separate by factor for a fixed path. The implementation assembles Boolean supports, finds the minimum and maximum row and column exponents per path, then takes extrema over the contributing paths. Its storage grows with the product of the ranks and the number of coarse output blocks. We use it for shallow words.
+
+For a concrete cancellation take the \(12\times12\) scalar-leaf grid with aligned halves, unit mask values, and indices starting at zero. Entry \((0,4)\) has interval \([0,2]\) for ABC and \([0,0]\) for BAC. The monomial \(X_{6,0}Y_{0,8}\) occurs twice in ABC, once with a positive sign along product-column path \((2,0,0)\) and once with a negative sign along \((4,0,0)\). Both factors come from the large halves; neither index belongs in this exact output dot. Collecting the signed terms makes the monomial disappear. Keeping both occurrences reveals the factor \(2^{2q}\) that can reach this unscaled entry before cancellation.
+\paragraph{Proposition 3 (entrywise covariance).}
+If \(l_{ij}=h_{ij}=0\), the computed raw entry on \(A,B\) equals \(2^{d_i+f_j}\) times the computed raw entry on \(X,Y\), under the stated arithmetic assumptions.
+
+\emph{Proof.} Fix a contributing path. For all pairs from the two nonempty independent supports the sum of their exponents is constant. Holding one index fixed shows that all left exponents equal a value \(u_t\) and all right exponents equal \(v_t\), with \(u_t+v_t=d_i+f_j\). Every contributing left input addition on this path combines entries with the same factor \(2^{u_t}\). This follows recursively because each partial form uses a subset of the path's expanded input support at the selected local row. The right forms obey the column analogue. All inner positions of a leaf dot carry the same total factor. A fixed rounded addition, multiplication, or fused multiply-add commutes with these common binary shifts in the assumed range. Each contributing leaf value therefore has total exponent \(d_i+f_j\). Every partial output sum on the path to entry \(ij\) combines terms with that same exponent. Restoring it proves the claim. \(\square\)
+
+For an alternating row or column pattern whose period divides the corresponding leaf dimension, each path uses only entries with the target exponent at that offset. The whole output is certified. An uncertified entry can still agree by coincidence, by exact arithmetic, or because a shared intermediate cancels. Underflow can break the conclusion even on an algebraically homogeneous path. In binary64 choose two \(2\times2\) inputs with only \(A_{11}=2^{-600}\) and \(B_{12}=2^{-480}\) nonzero. The unscaled depth-one Strassen leaf rounds their product to zero. Scaling the second column of \(B\) by \(2^{100}\) gives the representable product \(2^{-980}\). The regression suite includes this case.
+
+\subsection{A bound on the amplification exponent}
+For output digits \(z_\ell\), write \(G_{ij}=\prod_\ell e_{z_\ell}(s_\ell)\) with \(e\) from Section~\ref{sec:wordorder}. At one level let \(a_t,b_t'\) be the numbers of terms in the left and right input forms, and \(w_z\) the number of products used by output \(z\). Put
+\[
+ J_z(s)=w_z-1+\max_{t:W_{z,t}\ne0}(a_t+b_t'-2),\qquad
+ H_{ij}=b_k+\sum_\ell J_{z_\ell}(s_\ell),\qquad
+ \gamma_H=\frac{Hu}{1-Hu}.
+\]
+The maximum accounts for two input sums and one output sum at that level. The notation \(H_{ij}\) here denotes a path-length cap.
+\paragraph{Proposition 4 (scale-sensitive forward bound).}
+Let \(H_{ij}u<1\), \(C=AB\), and \(\|X\|_{\max}=\max_{\alpha,k}|X_{\alpha k}|\). Under the arithmetic hypotheses above,
+\begin{equation}
+ \frac{|\widehat C_{ij}-C_{ij}|}{2^{d_i+f_j}}
+ \ \le\ b_k G_{ij}\gamma_{H_{ij}}\,
+ 2^{h_{ij}}\|X\|_{\max}\|Y\|_{\max}.
+ \label{eq:scaleerror}
+\end{equation}
+
+\emph{Proof.} Expand every arithmetic path into signed bilinear monomials, retaining repetitions. There are \(b_kG_{ij}\) occurrences. Each coefficient gains at most \(H_{ij}\) rounding factors. Their product differs from 1 by at most \(\gamma_{H_{ij}}\) by the product bound for unit roundoff. Without those factors the tensor identity gives the exact answer. By \eqref{eq:interval} every scaled monomial divided by \(2^{d_i+f_j}\) has magnitude at most \(2^{h_{ij}}\|X\|_{\max}\|Y\|_{\max}\). Summing the absolute coefficient perturbations proves the bound. \(\square\)
+
+In particular, for mask indicators \(d_i=q\,s_i,\ f_j=q\,t_j\) with \(q\ge0\), let \(\Delta\) be the largest upper endpoint computed with \(s,t\) at unit amplitude. The only \(q\)-dependent factor on the right of the normalized bound is at most \(2^{q\Delta}\). For nonzero \((|X||Y|)_{ij}\), division by that fixed entry yields a bound for the dot-product-scaled forward error
+\[
+ \eta_{ij}=\frac{|\widehat C_{ij}-C_{ij}|}{(|A||B|)_{ij}} .
+\]
+Thus \(\Delta\) is an upper-envelope exponent. The proof gives no positive lower bound or guaranteed slope for a realized error. With an unscaled product, \(h=0\) everywhere. Order permutations preserve the multiset of digit factors \((G_{ij},H_{ij})\) across the coarse grid because they permute independent digits. Their placement against an external scale mask can change \(\Delta\).
+
+\section{Testing the predicted scale dependence}
+\label{sec:accuracy}
+For seven PCG64 seeds 3601--3607, generate independent \(24\times24\) matrices with entries uniform on \([-1,1)\). Cast the same draws to binary32 and binary64. Use the six certified base schemes, bare GEMM, two Strassen levels, and each of the six orders of the rotated rank-11 scheme. The five inputs per method are unscaled, exterior halves, alternating exterior scales, a fixed irregular exterior mask, and reciprocal inner scaling. Exterior amplification is \(2^{12}\). For the first three exterior cases the same mask acts on both output axes. The irregular mask chooses 12 large positions without replacement with seed 9851. Inner scaling applies \(D\) to columns of \(X\) and \(D^{-1}\) to rows of \(Y\) using aligned halves. Every exact dot term in \(XD\,D^{-1}Y\) is unchanged. The exterior certificate addresses the other three cases.
+
+For an independent reference, represent each stored input exactly on an integer grid with a shared binary denominator per matrix. Multiply the numerator arrays with arbitrary-precision integers to obtain both \(AB\) and \(|A||B|\). Shift the computed output onto the common grid \emph{before} subtracting the exact product. Only the final error ratios and square root use binary64. Report \(\eta=\max_{ij}\eta_{ij}\) and \(\|\widehat C-C\|_F/\|C\|_F\), using \(0/0=0\) and positive/zero \(=+\infty\). Each seed contributes a separate maximum before taking medians. Tests compare to rational scalar loops and a squared number with a \(2^{-104}\) trailing term.
+
+\begin{center}
+\small\begin{tabular}{lrrrr}\toprule
+Order & \(G_{\max}\) & Certified / 576 & \(\Delta\) & Median \(\eta\), binary64\\\midrule
+ABC & 1872 &336&2& \(4.71\times10^{-9}\)\\
+ACB & 1872 &352&2& \(6.40\times10^{-9}\)\\
+BAC & 1872 &288&1& \(1.65\times10^{-12}\)\\
+BCA & 1872 &288&1& \(1.98\times10^{-12}\)\\
+CAB & 1872 &352&1& \(2.45\times10^{-12}\)\\
+CBA & 1872 &336&1& \(1.99\times10^{-12}\)\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent\emph{Aligned exterior halves.} Counting certified entries and bounding the worst exposed entry answer different questions. ACB certifies more entries than BAC, yet the exposed paths of ACB can mix both large factors into a small output. The control comparison is bitwise, including signed zero. Across the 588 exterior method/seed/precision runs, all 245,308 certified entries agreed with the scaled control. Among the 93,380 unresolved entries, 88,342 differed. For the six three-level orders alone the corresponding counts are 93,464 certified agreements and 49,542 differences among 51,688 unresolved entries.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.77\linewidth]{results/spatial_support.png}
+\caption{Two words on identical binary64 inputs. Left shows \(\log_{10}\eta_{ij}\) on a common clipped scale for seed 3601, \(q=12\). On the right, teal marks entries certified to reproduce their scaled floating-point control. Agreement with a rounded control can coexist with ordinary roundoff.}\label{fig:spatial}\end{figure}
+
+\subsection{An amplitude sweep on fresh inputs}
+To distinguish a dependence on scale from a difference at a single amplitude, use independent seeds 6101--6107 in binary64, \(q=4,8,12,16,20\), and all six orders. A second irregular layout uses independently permuted row and column masks, both drawn once with seed 41731. For each seed, mask, and order, fit a straight line with intercept to \(\log_2\eta\) against \(q\). For aligned halves the six median slopes in table order are 1.990, 1.970, 0.990, 0.995, 0.998, and 0.994. With independently placed large entries, every order has \(\Delta=2\). For alternating scales, every entry is certified and the slopes vanish up to fitting roundoff. Across individual fits with \(\Delta=1\) the slopes range from 0.957 to 1.035. With \(\Delta=2\) they range from 1.924 to 2.067 (rounded outward). These 630 products test a finite range in which the selected data stayed far from exponent limits.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.99\linewidth]{results/amplitude_response.png}
+\caption{For each word and \(q\), the ordinate uses the median of seven exact-reference maxima. The row/column placement changes the observed slope at a fixed rank and square arithmetic cost. Nearly coincident lines share the same predicted exponent.}\label{fig:amplitude}\end{figure}
+
+\subsection{Trading additions for a smaller error envelope}
+Consider a wide \(24\times24\) by \(24\times96\) product with aligned exterior halves. Before drawing the entries, enumerate the six orders. Choose first the word with fewest linear additions; then repeat the optimization subject to \(\Delta\le1\). Break ties lexicographically. The arithmetic optimum is ABC with 55,452 additions and \(\Delta=2\). The constrained optimum is BAC with 56,172 additions and \(\Delta=1\). Both have 42,592 scalar leaf multiplications and 21,296 leaf additions. The extra 720 linear additions buy a smaller power of the scale ratio in \eqref{eq:scaleerror}. They amount to 1.30\% of the linear additions, or 0.60\% of the full classical scalar-operation count of ABC.
+ 
+Using nine fresh seeds (8101--8109), binary64 and \(q=12\), the median \(\eta\) is \(8.94\times10^{-9}\) for ABC and \(3.04\times10^{-12}\) for BAC. This is a factor of about 2,940 between medians. It applies to these data and this choice set. The constrained objective selects a cheap order with a proved upper exponent. Choosing different masks, common-subexpression schedules, or an alternate base decomposition can change both the feasible set and measured gain.

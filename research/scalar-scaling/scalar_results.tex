@@ -1,0 +1,25 @@
+\subsection*{A signed, nonseparable scalar test}
+We drew independent signs, mantissas uniform on \([1/2,1)\), and integer exponents uniform on \([-w,w]\) at all eight entries of each input pair. Each width reused seeds 473000--473127. Every method received the same stored binary64 inputs. The oracle used exact integer arithmetic on their binary representations; the score includes restoration. At each width Table~\ref{tab:scalar} gives the worst \(\eta_{\max}\) among all 128 draws. These are stress tests of a single scalar step. The dyadic ratios were also checked by exact enumeration of the routed monomials.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrrrr}\toprule
+& \(w=0\) & \(w=8\) & \(w=24\) & \(w=60\)\\\midrule
+Direct GEMM & \(1.34\,10^{-16}\)&\(1.63\,10^{-16}\)&\(1.57\,10^{-16}\)&\(1.52\,10^{-16}\)\\
+Fixed, unscaled & \(6.28\,10^{-16}\)&\(1.98\,10^{-10}\)&\(161\)&\(2.57\,10^{29}\)\\
+Fixed, dyadic \((OI)^4\)& \(6.28\,10^{-16}\)&\(2.04\,10^{-14}\)&\(2.66\,10^{-9}\)&\(1\)\\
+Fixed, continuous \((OI)^4\)& \(5.91\,10^{-16}\)&\(1.24\,10^{-14}\)&\(3.90\,10^{-9}\)&\(1\)\\
+Dyadic \((OI)^4\) and route search*& \(5.93\,10^{-16}\)&\(6.83\,10^{-16}\)&\(5.34\,10^{-16}\)&\(6.45\,10^{-16}\)\\
+Continuous \((OI)^4\) and route search*& \(5.38\,10^{-16}\)&\(5.52\,10^{-16}\)&\(5.44\,10^{-16}\)&\(5.57\,10^{-16}\)\\
+Continuous \(IO\) and threshold sort*& \(4.68\,10^{-16}\)&\(5.97\,10^{-16}\)&\(5.33\,10^{-16}\)&\(3.82\,10^{-16}\)\\
+Continuous \(OIO\) and threshold sort*& \(5.63\,10^{-16}\)&\(5.34\,10^{-16}\)&\(5.21\,10^{-16}\)&\(3.84\,10^{-16}\)\\
+Constructed route and scales & \(6.86\,10^{-16}\)&\(6.23\,10^{-16}\)&\(5.34\,10^{-16}\)&\(6.73\,10^{-16}\)\\
+Exponent-only construction & \(6.28\,10^{-16}\)&\(7.92\,10^{-16}\)&\(5.06\,10^{-16}\)&\(6.73\,10^{-16}\)\\\bottomrule
+\end{tabular}
+\caption{Largest measured componentwise error per width. Asterisks mark controls added during review. For \(w=60\), the median error with continuous scaling and a fixed route was \(4.26\,10^{-16}\) even though the largest reached one.}\label{tab:scalar}
+\end{table}
+
+\begin{figure}[ht]\centering\includegraphics[width=.97\linewidth]{results/scalar_tail.pdf}
+\caption{The same 128 pairs at \(w=60\) in both panels. The ordinate is the fraction whose worst-entry error equals or exceeds the horizontal threshold. Zooming in shows the difference between the constructed route and GEMM that the full-range view obscures.}\end{figure}
+
+The two search controls minimize the observed-input peak gap after standard scaling among the eight routes; ties use bit order. The true product is never used for selection. They match the accuracy of the direct construction on these samples. Its advantage here is a proof with exact dyadic shifts and a direct rule for choosing coordinates. Across all 512 trials the largest exactly checked peak ratios were \(1.796\) and \(2.509\) (rounded to three decimals) for the exact-ratio and exponent-only selectors. The corresponding proven limits are \(2\) and \(4\). Smaller errors than these worst-case bounds allow are consistent with the triangle inequality ignoring signs and with different roundings partially canceling each other.
+

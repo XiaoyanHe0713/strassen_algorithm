@@ -1,0 +1,110 @@
+\section{Schur updates from pivoted LU}\label{sec:pipeline}
+
+Can an ordinary factorization generate the scale differences that challenge a
+fast product? We used two complete, full-rank Harwell--Boeing matrices in their
+published order. John Lewis's \texttt{bcsstk02} is the dense $66\times66$
+stiffness matrix obtained by static condensation of an oil-rig model. Art
+Westerberg's \texttt{west0067} represents a five-component Cavett chemical
+process and has 294 nonzeros in $67\times67$ entries. The source decimals were
+read in binary64 and the symmetric lower triangle was expanded. The dense
+factorization gives access to each local product on both matrices. A sparse
+solver with fill-reducing permutations would encounter different operands.
+\href{https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/bcsstruc1/bcsstk02.html}{NIST stiffness record}
+and \href{https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/chemwest/west0067.html}{NIST process record}.
+
+We used right-looking LU with panel width 12, partial pivoting by the first
+maximum absolute value, and conventional GEMM for every trailing update.
+After swapping entire rows and solving for $U_{12}$, we froze
+$X=L_{21}$, $Y=U_{12}$, the current $C_{22}$ and the row permutation.
+Each matrix yields five products, at panel starts $0,12,24,36,48$.
+The same procedure produced two controls from a single $66\times66$ matrix
+with independent uniform entries on $[-1,1)$ (PCG64, seed 20261204).
+The second control multiplies column $j$ by $2^{\lfloor24j/65\rfloor}$,
+$j=0,\ldots,65$. Column grading preserves the pivot sequence and the stored
+$L_{21}$ in this pair. The application inputs received no imposed grading.
+The relative infinity-norm residual $\|PA-LU\|_\infty/\|A\|_\infty$
+was $1.37\,10^{-16}$ for the stiffness matrix and $1.87\,10^{-16}$ for the
+process matrix (2 and 62 swaps). The corresponding control residuals were
+$6.19\,10^{-16}$ and $1.28\,10^{-15}$.
+
+\paragraph{Frozen-product baselines.}
+For each answer restored to original units, $\eta_+$ denotes the maximum of
+$|\widehat Z-XY|_{ij}/(|X||Y|)_{ij}$ over positive denominators. Integer
+arithmetic gives the exact product of the two stored binary64 factors. We
+count nonzero answers at zero denominators separately. For the full local
+update the reference is $C_{22}-XY$ and the componentwise denominator becomes
+$|C_{22}|+|X||Y|$. The pre-update matrix and both factors stay fixed for
+every replay. Thus an update error measures one substitution inside LU.
+Propagation into later pivots or a linear solve requires a separate run.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Maximum $\eta_+$ over five panels & Raw GEMM & Raw Strassen & Dyadic $(OI)^4$ S & Continuous $(OI)^4$ S\\\midrule
+Stiffness & $3.58\,10^{-16}$ & $4.12\,10^{-8}$  & $1.90\,10^{-14}$ & $4.99\,10^{-14}$\\
+Process   & $2.31\,10^{-16}$ & $4.49\,10^{-3}$  & $4.49\,10^{-3}$ & $3.10\,10^{-15}$\\
+Neutral   & $2.31\,10^{-16}$ & $9.94\,10^{-16}$ & $8.97\,10^{-16}$ & $5.95\,10^{-16}$\\
+Graded    & $2.31\,10^{-16}$ & $5.58\,10^{-13}$ & $8.97\,10^{-16}$ & $5.95\,10^{-16}$\\\bottomrule
+\end{tabular}
+\caption{Original-scale errors on every nonempty panel update. S is the fixed one-level Strassen formula. The archive also reports $O$, $I$, $OI$, $IO$ and four cycles of $IO$ for both scaling implementations.}\label{tab:panelbase}
+\end{table}
+
+On the first stiffness update, the nonzero row maxima of $X$ and column
+maxima of $Y$ span 17.05 and 18.34 bits. Those spans already occur in the
+factorization. On the process update at start 24, three tiny same-sign terms
+give $-8.63487\,10^{-17}$ at local index $(3,20)$ (zero-based).
+Fixed dyadically scaled Strassen returned $-8.67362\,10^{-17}$.
+Continuous scaling reduced the \emph{whole panel} maximum to $1.74\,10^{-15}$.
+The 6,245 process output entries across panels include 5,905 zero denominators.
+Raw, dyadically scaled and continuously scaled fixed Strassen returned
+87, 89 and 88 nonzeros there, respectively. GEMM preserved all of these zeros.
+
+\paragraph{Eight equivalent schedules.}
+After the baselines, each of the 20 panels was scaled by four dyadic $OI$ pairs.
+Zero-padding to even extents preceded three independent half swaps for the
+row, contraction and column indices. We unpermuted the output before cropping
+and restoring the exterior factors. The two initial rules minimize the predicted
+number of nonzero-path outputs among structural zeros, then the maximum peak
+gap or unsigned-envelope ratio on positive denominators. Bits in lexicographic
+order break ties. The oracle chooses the smallest measured $\eta_+$ among the
+eight, with the same tie convention.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llrrr}\toprule
+Scaling & Rule & Better / tied / worse & Worst $\eta_+$ & Observed leaks\\\midrule
+Dyadic & Fixed                & $0/20/0$ & $4.49\,10^{-3}$  & 89\\
+       & Fill then peak       & $8/3/9$  & $6.64\,10^{15}$  & 30\\
+       & Fill then unsigned   & $6/7/7$  & $6.64\,10^{15}$  & 30\\
+       & Peak then fill*      & $12/2/6$ & $1.11\,10^{-14}$ & 58\\
+       & Unsigned then fill*  & $10/6/4$ & $1.90\,10^{-14}$ & 58\\
+       & Oracle               & $15/5/0$ & $8.97\,10^{-15}$ & 69\\\midrule
+Continuous* & Fixed               & $0/20/0$ & $4.99\,10^{-14}$ & 88\\
+       & Fill then peak       & $6/4/10$ & $1$ & 24\\
+       & Fill then unsigned   & $6/4/10$ & $1$ & 24\\
+       & Peak then fill       & $9/3/8$ & $1.93\,10^{-14}$ & 48\\
+       & Unsigned then fill   & $9/3/8$ & $4.99\,10^{-14}$ & 65\\
+       & Oracle               & $16/4/0$ & $1.93\,10^{-14}$ & 99\\\bottomrule
+\end{tabular}
+\caption{Panel comparisons use the fixed schedule under the same scaling. Leaks are summed across panels. Asterisks denote retrospective checks added after examining the sparse result. The neutral and graded controls are paired.}\label{tab:panelschedules}
+\end{table}
+
+The dense stiffness example favored the dyadic fill-then-peak rule on four
+panels, with one tie. The worst panel improved from $1.90\,10^{-14}$ to
+$1.11\,10^{-14}$. On the process panel starting at 36, both rules switched
+from $000$ to $001$. Predicted fill fell from 59 to 29 entries and observed
+leaks from 26 to 14. Yet the peak gap rose from 6.78 to 148.44 bits.
+At local $(1,15)$ the two represented products have the same sign,
+$XY\approx-8.36\,10^{-33}$, and $C_{22}=0$. Variant $001$ returned
+$-5.55\,10^{-17}$, giving $\eta_+=6.64\,10^{15}$ while the relative product
+Frobenius error was $1.27\,10^{-16}$. The tiny factors are already present
+in the baseline LU. Variant $010$ gave a panel maximum of $1.80\,10^{-16}$
+and 17 leaks. The original rule deliberately accepts a large peak gap for
+fewer possible leaks, even when the realized componentwise penalty is severe.
+
+The last comparison asks retrospectively what happens if magnitude takes
+priority. For dyadic scaling on these five process panels, both reversed
+rules attain the oracle's $\eta_+$ panel by panel. With continuous scaling
+the process fixed maximum is already $3.10\,10^{-15}$, and both reversed
+rules reach $3.56\,10^{-15}$. These two matrices show that method rankings
+depend on the scaling implementation and the priority assigned to sparsity.
+Testing an independently selected application corpus would determine how often
+either priority helps.

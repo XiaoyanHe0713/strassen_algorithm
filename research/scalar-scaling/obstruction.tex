@@ -1,0 +1,28 @@
+\section{An obstruction under every dyadic scaling}\label{sec:obstruct}
+Write \(A'_{ik}=2^{r_i+t_k}a_{ik}\), \(B'_{hj}=2^{c_j-t_h}b_{hj}\). Undo the exterior factor \(2^{r_i+c_j}\) at output \(ij\). For a path occurrence using \(a_{sk}b_{hv}\), its restored log-magnitude relative to \(M_{ij}>0\) is
+\[
+  \log_2\frac{|a_{sk}b_{hv}|}{M_{ij}}
+   +(r_s-r_i)+(c_v-c_j)+(t_k-t_h).
+\]
+Zero paths can be omitted. The largest excess over a target set of outputs is the maximum of affine functions of the scaling exponents. Minimizing it over real exponents is a linear program, with one upper-bound constraint per occurrence and an auxiliary variable for the maximum. If a convex combination of the coefficient vectors of several occurrences is zero, their weighted original log-ratios give a scale-independent lower bound on that maximum. This follows by taking the same convex combination of the inequalities. Peak evaluation itself needs no enumeration. The small scalar LP in the archive explicitly enumerates paths to give an independent test.
+
+\paragraph{Two outputs, one adjustable difference.}
+The standard Strassen formula computes the off-diagonals as
+\begin{align*}
+ c_{12}&=a_{11}(b_{12}-b_{22})+(a_{11}+a_{12})b_{22},\\
+ c_{21}&=(a_{21}+a_{22})b_{11}+a_{22}(b_{21}-b_{11}).
+\end{align*}
+Each receives its two genuine terms and a doubled occurrence with opposite signs. With nonzero magnitudes let \(g=\log_2(|a_{11}b_{22}|/M_{12})\) and \(f=\log_2(|a_{22}b_{11}|/M_{21})\). The maximum of the two peak gaps after scaling is \(\max(0,g+d,f-d)\), \(d=t_1-t_2\). The mean of the two opposing terms is invariant. Equality at \(d=(f-g)/2\) gives the exact minimum \(\max(0,(f+g)/2)\). Interchanging the contracted index replaces the extraneous magnitudes by \(|a_{12}b_{12}|\) and \(|a_{21}b_{21}|\), respectively. At each output the product of the old and new extraneous magnitudes equals the product of its two genuine terms, at most \(M_{ij}^2\). One of the two routes therefore has \(f+g\le0\). This argument protects a chosen pair of outputs. The next section addresses the two remaining outputs at the same time.
+
+\begin{theorem}\label{thm:loss}
+Let \(A=B=\left(\begin{smallmatrix}1&z\\ z&1\end{smallmatrix}\right)\), \(z=2^{-q}\), with integer \(q\ge p+1\) in binary precision \(p\), round-to-nearest ties-to-even. For the stated scalar Strassen schedule and every inside and outside diagonal scaling by positive powers of two with integer exponents, at least one restored off-diagonal is zero, provided the shifts and intermediate arithmetic stay in range (nonzero intermediates in the normal range, with exact representability of the shifts). Its exact value is \(2z\). The least possible worst peak gap over \emph{real} diagonal log-scalings of this schedule is \(q\) bits. Interchanging the two contracted indices and using identity scaling gives zero peak gap at all four outputs and returns both off-diagonals exactly.
+\end{theorem}
+\begin{proof}
+Here \(g=f=q\), so the two off-diagonals already force a gap at least \(q\). With identity scaling no routed magnitude exceeds one; the two diagonal maxima are one. This proves the minimax statement.
+
+At output \(12\) the small-to-large ratios in \(b'_{12}-b'_{22}\) and \(a'_{11}+a'_{12}\) both equal \(2^{-q-d}\). All operands are powers of two. Immediately below \(1\) the spacing is \(2^{-p}\), and just above \(1\) it is \(2^{1-p}\). If \(q+d\ge p+1\), both operations round to their larger signed term, including the lower tie at \(q+d=p+1\). The two computed products are then \(-a'_{11}b'_{22}\) and \(a'_{11}b'_{22}\), which cancel exactly. For output \(21\) the ratios are \(2^{-q+d}\), and the same argument applies if \(q-d\ge p+1\). At least one inequality holds. Undoing exterior shifts preserves zero.
+
+After the inner swap both operands equal \(\left(\begin{smallmatrix}z&1\\1&z\end{smallmatrix}\right)\). The two off-diagonal expressions are \(z(1-z)+(z+1)z\) and \((1+z)z+z(1-z)\). Each parenthesis rounds to one; the two exact products by \(z\) add to \(2z\). The extra monomial has magnitude \(z^2\) at both outputs, below \(M=z\). All diagonal paths have magnitude at most \(1=M_{ii}\).
+\end{proof}
+
+The theorem upgrades a statement about the specific outside and inside algorithms of Ballard et al.\ to one about every admissible dyadic scaling of the fixed route. It also proves an actual rounded error; a large peak gap on its own supplies only a bound. The executable sweep varies \(q\) around the threshold in binary32 and binary64, the inner difference from \(-7\) to \(7\), and uses unequal exterior exponents. The quantified conclusion follows from the proof.

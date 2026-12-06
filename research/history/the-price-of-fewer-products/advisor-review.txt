@@ -1,0 +1,62 @@
+THE PRICE OF FEWER PRODUCTS
+Independent final review | December 4, 2026
+
+Final decision      PASS, five of five independent advisor agents
+Reviewed archive    fast-multiplication-research.zip
+Archive SHA-256     92BA9372A8AFA3639AC865F7DA5AEF04019872FFA230EC869D2C2E2C23CCFBEE
+Paper SHA-256       85FFB3A3442769A967D126FC5BA82BFEFCD6D8225BFD414270A4D30B47D63AC2
+
+The student group developed the tensor identities and reference evaluator,
+ordering theory, compiled implementation, numerical studies, and tensor
+application. The five advisor agents worked separately from the builders
+and each other. They could request changes, run independent experiments,
+and withhold their own approval. Each issued an explicit PASS for the same
+frozen 62-file archive above after the draft feedback had been addressed.
+
+1. ALGEBRAIC COMPLEXITY AND TENSOR MATHEMATICS — PASS
+   The advisor independently checked all 1,289 integer tensor coefficients,
+   the local growth examples, and extrema and tie counts over 41,634
+   enumerated schedules. The review found fixed-width overflow in an
+   optimizer call with NumPy integer multiplicities. The corrected optimizer
+   passed the reproducer, with warnings treated as errors, and all nine
+   model tests. The paper distinguishes product counts from minimum ranks.
+
+2. NUMERICAL STABILITY AND PROOFS — PASS
+   Independent checks covered 100,279 signed monomial occurrences, 2,430
+   support intervals, 5,392 entry bounds against rational arithmetic and
+   3,277 certified bitwise comparisons. All eight numerical CSVs reproduced
+   byte for byte. The paper now gives an explicit cancelling monomial,
+   states separate hypotheses for covariance and forward error, and reports
+   the finite observed slope range with appropriate rounding. The reviewer
+   confirmed the wide-case ratio of medians, 2,944.36.
+
+3. HIGH-PERFORMANCE IMPLEMENTATION AND MEASUREMENT — PASS
+   The advisor rebuilt the native kernel, verified the timing summaries
+   from 675 observations, and ran independent two-method comparisons with
+   fresh data. The 3072-square speedup replicated in all seven fresh rounds.
+   The rectangular ACB/CBA difference did not replicate in 23 fresh rounds.
+   Both results, both sets of raw timings and a replication driver are
+   included. The final source also rejects nonfinite validation errors and
+   correctly describes the warm-up protocol. All 54 native checks passed.
+
+4. MULTILINEAR ALGEBRA, APPLICATIONS AND SCHOLARSHIP — PASS
+   The advisor checked the contraction and inverse index maps, rank
+   equivalence, packing costs and scaling of all six tensor dimensions.
+   An independent exact computation covered ten schedules, four layouts
+   and both evaluators, including a matrix-unit basis check. All 1,008
+   archived tensor observations reproduce their summaries. The final PDF
+   identifies the grouped-layout assumption and the sources of the modern
+   asymptotic bound. Injected NaN and infinity both failed validation.
+
+5. SCIENTIFIC REPRODUCIBILITY AND PRESENTATION — PASS
+   The advisor independently reproduced 14 portable files byte for byte,
+   rebuilt the C library and inspected all 17 PDF pages. The final
+   extraction passed ZIP integrity checks, all 27 unit tests, all 54
+   native checks, and smoke runs of the revised timing entry points.
+   The archive includes the measurements and commands needed to inspect
+   both the successful square replication and the inconclusive rectangle.
+
+Verification scope
+The proofs apply under the arithmetic and scheduling assumptions in the
+paper. Timing replication used the same Windows machine and OpenBLAS build.
+The sign-offs describe this archive and its reported experiments.

@@ -1,0 +1,5 @@
+﻿L = 100: smallest LP excess over the 1,728 routes: 0.5000 of L bits (predicted error growth about 2^50 = 1.13e+15)
+L = 100 draw 0: classical 8.76e-17 | Strassen, 1,728 routes x 8 scalings: best 0.00821, median 1, worst 2.11e+14 | after 6,000 more scalings on the 20 best routes: 0.00821
+L = 100 draw 1: classical 9.00e-17 | Strassen, 1,728 routes x 8 scalings: best 0.000621, median 1, worst 2.43e+14 | after 6,000 more scalings on the 20 best routes: 0.000621
+L = 100 draw 2: classical 9.17e-17 | Strassen, 1,728 routes x 8 scalings: best 0.00308, median 1, worst 3.27e+14 | after 6,000 more scalings on the 20 best routes: 0.00308
+L = 100 SUMMARY: classical worst 9.17e-17; best Strassen result on any draw 0.000621; ratio to unit roundoff 5.6e+12

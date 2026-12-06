@@ -1,0 +1,107 @@
+\section{What survives diagonal scaling?}\label{sec:scaling}
+
+If a row of \(A\) is multiplied by \(2^{12}\), the corresponding row of the exact
+product acquires the same factor. An algorithm that first adds entries across
+different rows can lose small terms before it multiplies. Dividing each row by
+its maximum magnitude can therefore change which terms survive rounding. We
+start with the case that motivated the earlier order choice and ask whether a
+choice of order still buys accuracy once the input scale has been removed.
+
+\paragraph{The preprocessing controls.}
+On the current operands \(X,Y\), an outside step \(O\) takes
+\[
+ r_i=\max_k |x_{ik}|,\qquad s_j=\max_k |y_{kj}|,
+ \qquad x_{ik}\gets x_{ik}/r_i,\quad y_{kj}\gets y_{kj}/s_j.
+\]
+Accumulate each \(r_i,s_j\) into exterior factors \(R_i,S_j\), initially one.
+An inside step \(I\) uses \(d_k=(\max_j |y_{kj}|/\max_i |x_{ik}|)^{1/2}\),
+then updates \(x_{ik}\gets x_{ik}d_k\) and \(y_{kj}\gets y_{kj}/d_k\).
+Return \(R_i\widehat{(XY)}_{ij}S_j\). These are Algorithms 1--3 of
+\href{https://arxiv.org/pdf/1507.00687#page=19}{Ballard et al.}, with one or
+four pairs in each fixed alternating order. For the continuous-factor
+implementation all divisions, square roots, updates, factor accumulations
+and the two restoration multiplications use the input precision.
+
+For a second implementation, let \(e(t)=\lfloor\log_2 t\rfloor\) for
+\(t>0\), obtained by binary exponent extraction. Its exterior divisors are
+\(2^{e(r_i)}\), \(2^{e(s_j)}\). Its inside multiplier is
+\(2^{\operatorname{nint}((e(\max_j|y_{kj}|)-e(\max_i|x_{ik}|))/2)}\),
+where \(\operatorname{nint}\) rounds ties to even. Exponents accumulate as
+integers and restoration uses one binary shift. A zero exterior slice uses
+factor one, as does an inner pair with either slice zero. Scaling accepts
+finite normal numbers and zeros, and rejects out-of-range intermediates.
+The known-mask control uses the exterior exponents supplied by the generator.
+
+For \(C=AB\), write \(G=|A||B|\), \(E=\widehat C-C\) and
+\(\eta_{\max}=\max_{ij}|E_{ij}|/G_{ij}\). A zero denominator yields zero for a
+zero numerator and infinity otherwise. We compute \(C,G\) from the original
+stored matrices by converting their binary fractions to common integer grids.
+We separately score the intermediate product against the exact product of the
+stored scaled inputs. The latter score excludes preprocessing and restoration
+error and is identified as such in the data.
+
+\paragraph{The wide case.}
+At seeds 8101--8109 we generated uniform inputs in \([-1,1)\) of shapes
+\(24\times24\) and \(24\times96\), multiplied the bottom half of the first
+matrix and the right half of the second by \(2^{12}\), then ran all six
+permutations of the three eleven-product rectangular schemes and direct GEMM.
+All 63 unscaled pairs of \(\eta_{\max}\) and relative Frobenius error
+reproduced the archived values. The cheapest order \(ABC\) takes 55,452
+linear additions and \(BAC\) takes 56,172. Table~\ref{tab:widecontrol}
+shows what those extra 720 additions buy before and after scaling.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Exterior/inner treatment & \(ABC\) & \(BAC\) & GEMM\\ \hline
+Original operands  & \(8.94\,10^{-9}\) & \(3.04\,10^{-12}\)&\(2.39\,10^{-16}\)\\
+Known exterior exponents &\(1.12\,10^{-15}\)&\(1.25\,10^{-15}\)&\(2.39\,10^{-16}\)\\
+Inferred dyadic \(O\) &\(1.12\,10^{-15}\)&\(1.25\,10^{-15}\)&\(2.39\,10^{-16}\)\\
+Continuous \(I\) &\(9.63\,10^{-9}\)&\(2.98\,10^{-12}\)&\(2.93\,10^{-16}\)\\
+Continuous \(O\) &\(1.08\,10^{-15}\)&\(1.08\,10^{-15}\)&\(3.16\,10^{-16}\)\\
+Continuous \((OI)^4\) &\(1.29\,10^{-15}\)&\(1.21\,10^{-15}\)&\(3.31\,10^{-16}\)\\
+Continuous \((IO)^4\) &\(1.22\,10^{-15}\)&\(1.16\,10^{-15}\)&\(3.43\,10^{-16}\)\\
+\hline
+\end{tabular}
+\caption{Median of the nine per-product \(\eta_{\max}\) values after restoration,
+in binary64. Letters are read from left to right.}
+\label{tab:widecontrol}
+\end{table}
+
+The unscaled \(ABC/BAC\) ratio of medians is about 2,944. After continuous
+outside scaling, the six order medians lie between \(1.04\,10^{-15}\) and
+\(1.41\,10^{-15}\). Every unmasked exterior slice had maximum in
+\([1/2,1)\) on these seeds. The inferred dyadic divisors therefore agree with
+the known mask up to a common factor of \(1/2\) on each operand. In this range
+the shifts commute with the arithmetic, accounting for the agreement of the
+two controls. The original order advantage depended on preserving an easily
+removed imbalance.
+
+\paragraph{An obstruction that does survive.}
+Ballard et al., \href{https://arxiv.org/pdf/1507.00687#page=24}{Section 6.4,
+Example 17, equation (23)}, take
+\[
+ A=B=\begin{pmatrix}1&z\\ z&1\end{pmatrix},\qquad
+ C=\begin{pmatrix}1+z^2&2z\\ 2z&1+z^2\end{pmatrix}.
+\]
+Every slice maximum is one. Either implementation, in either order, leaves
+both operands fixed. At \(c_{12}\) the contribution sum is \(G_{12}=2z\),
+so the dot product has componentwise condition number \(G_{12}/|c_{12}|=1\).
+Strassen reconstructs this entry as
+\(\mathrm{fl}(\mathrm{fl}(z-1)+\mathrm{fl}(1+z))\). The exact products by
+one introduce no rounding. For \(z=2^{-q}\) and \(1\le q\le52\), both
+inner operations are exact. At \(q=53\), \(1+z\) ties to \(1\) while
+\(z-1\) is representable, yielding \(z\). At \(q=54\), \(z-1\) also ties
+to \(-1\); it continues rounding there for smaller \(z\). The reconstruction
+then gives zero. Direct GEMM returns \(2z\) throughout our sweep.
+
+All 13 raw and inferred preparations confirmed these cases for
+\(q=1,\ldots,80,100,120\). For \(q=52,53,54\), the off-diagonal
+relative errors and the corresponding \(\eta_{12}\) are respectively
+\(0,1/2,1\). At \(q=60\) the Strassen target has absolute error
+\(2^{-59}\), relative error one and full-matrix relative Frobenius error
+\(1.73\,10^{-18}\). Looking only at the matrix norm misses the complete
+loss of this coordinate. The source's Example 15 concerns the order of
+one alternating pair on different inputs. Its separate reproduction
+and the intermediate scaled-product errors are included in the CSV.

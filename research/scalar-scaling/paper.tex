@@ -1,0 +1,58 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.88in,top=.82in,bottom=.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{teal}{HTML}{086A6C}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={When scaling can save Strassen's seven products},pdfauthor={Computational mathematics student-agent team}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1pt}
+\raggedbottom
+\begin{document}
+\noindent{\sffamily\bfseries\small\color{teal} NUMERICAL LINEAR ALGEBRA \hfill DECEMBER 2026}\par
+\vspace{10pt}\noindent{\fontsize{29}{33}\selectfont\bfseries\color{ink}When scaling can save Strassen's seven products\par}
+\vspace{5pt}\noindent{\large An entrywise result for scalar \(2\times2\) multiplication}\par
+\vspace{6pt}\noindent{\small Computational mathematics student-agent team\\
+A research extension of Xiaoyan He's \emph{Efficiency and Stability of Strassen Algorithm} (2023)}\par
+\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+\begin{abstract}
+Can changing a rank-seven decomposition recover accuracy that diagonal scaling alone cannot recover?
+For a standard counterexample, every admissible power-of-two diagonal scaling of the usual Strassen schedule rounds at least one positive off-diagonal entry to zero. Interchanging the contracted index recovers both entries exactly.
+More generally, for any two real \(2\times2\) matrices with nonzero entries, we construct an input-dependent diagonal scaling and coordinate permutation such that every monomial routed to an output before cancellation is bounded by its largest classical dot-product term. Rounding three scaling differences to binary powers increases this bound by at most a factor of two. Under the stated rounding and range assumptions the resulting seven-product core has a componentwise forward bound proportional to \(|A||B|\). We also prove that two standard equilibration steps suffice in exact arithmetic when followed by a suitable permutation. A selector that reads only binade exponents achieves a factor of four, which is optimal for such selectors of a single coordinate-permuted Strassen schedule under diagonal scaling. Preprocessing costs extra. A streaming max-plus evaluation measures the same obstruction for larger signed-unit bilinear schemes. Tests on twenty frozen LU updates show why the scalar result does not justify a block-level accuracy rule.
+\end{abstract}
+
+\section{The question after scaling}
+The undergraduate project observed large errors in one quadrant after rescaling rows and columns. An earlier course report pursued the order of the recursive decompositions and found a nearly 3,000-fold difference between two orders on one such input family. Repeating that experiment with exterior scaling removes the difference. The interesting case is an output whose two dot-product terms are small even though both inputs contain large entries.
+
+For an output \(c_{ij}\), write
+\[
+ M_{ij}=\max_h |a_{ih}b_{hj}|,\qquad G_{ij}=\sum_h |a_{ih}b_{hj}|.
+\]
+Classical multiplication uses only terms from this dot product. A fast formula can bring a larger product into an output twice with opposite signs. Rounding can spoil this cancellation even when the dot product itself is perfectly conditioned. Sections~\ref{sec:scaling} and~\ref{sec:peak} establish the control experiment and the diagnostic. Section~\ref{sec:obstruct} gives a fixed-schedule impossibility result. The constructive theorem that follows treats all four scalar outputs simultaneously. The last experiment tests block permutations on products from actual matrix factorizations.
+
+Throughout, the count of seven products refers to multiplications in the Strassen formula. Our selector inspects magnitudes, branches, computes scale exponents and permutes entries. Its reference implementation uses exact integer arithmetic for some of these decisions. This is a finite-dimensional accuracy question. Its operation count gives no speed advantage over an eight-product scalar multiplication.
+
+\input{scaling}
+\input{certificate}
+\input{obstruction}
+\input{gauge}
+\input{exponent_gauge}
+\input{three_steps}
+\input{scalar_results}
+\input{pipeline}
+\input{related}
+\section{Conclusion}
+The earlier order effect disappears under the exterior scaling appropriate to its inputs. A different contrast survives a stronger control. On Ballard's example, the ordinary seven-product schedule loses a whole entry under every admissible dyadic diagonal scaling, yet the same seven products with an inner permutation recover both small entries. For general dense scalar \(2\times2\) operands, choosing coordinates and scales jointly bounds all four errors in terms of the four classical absolute dot products.
+
+The block experiments identify a limit of this analysis. A block permutation has to serve many scalar entries, often with conflicting magnitude patterns. The error certificate can identify large extraneous terms, but ranking permutations by one aggregate score can spoil an individual output. Extending the constructive theorem would require conditions under which several entries admit the same choice of coordinates and scales. A useful first case would be blocks with a common pattern of maximizing contracted indices.
+
+\paragraph{Reproduction.}
+The archive README gives the commands for every experiment, including replay on the frozen LU panels. The search notes document the priority check. \href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/ec69f95db084cc531632e5dbce980f0ece6941d8}{Xiaoyan He's original project (2023)}.
+
+\paragraph{Acknowledgments.} The independent advisors contributed the route-search controls, sharper path count, binade-only lower bound, and two-step scaling argument. Their checks accompany the submission.
+\end{document}
+
+

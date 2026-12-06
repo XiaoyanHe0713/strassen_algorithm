@@ -1,0 +1,89 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.91in,top=.85in,bottom=.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{teal}{HTML}{086A6C}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={The price of fewer products},pdfauthor={Computational mathematics student-agent team}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\raggedbottom
+\begin{document}
+\noindent{\sffamily\bfseries\small\color{teal}COMPUTATIONAL MATHEMATICS \hfill RESEARCH STUDY / DECEMBER 2026}\par
+\vspace{10pt}\noindent{\fontsize{32}{36}\selectfont\bfseries\color{ink}The price of fewer products\par}
+\vspace{5pt}\noindent{\large Tensor rank, recursion order, and floating-point error in fast multiplication}\par
+\vspace{7pt}\noindent{\small A research extension of Xiaoyan He's 2023 undergraduate project\\
+Computational mathematics student-agent team}\par
+\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+\begin{abstract}
+A lower exponent rewards saving scalar multiplications repeatedly. What does one pay at a usable depth? We study six exact bilinear schemes, including Strassen's seven products, a 23-product square scheme, and the three rotations of an 11-product rectangular scheme. For a prescribed multiset of recursion levels, a dynamic program minimizes additions. For the three rotations we prove a closed-form optimal ordering rule. Permuting the rotations preserves their exponent and can preserve their total arithmetic while changing the power of the input scale ratio in a forward-error bound. An entrywise certificate explains this effect. On a wide binary64 product, spending 720 additional linear additions reduces the predicted scale exponent from two to one and the measured median worst-entry error by about 2,940-fold. In a separate single-core experiment at \(n=3072\), two compiled Strassen levels give a median paired speedup of \(1.115\times\) over the same DGEMM with 67.5 MiB of explicit scratch. A dense four-way tensor contraction shows how input layout enters the end-to-end cost. Code, coefficients, proofs, exact-reference measurements, and raw timing rounds accompany the paper.
+\end{abstract}
+
+\noindent\textbf{The question inherited from the original project.}
+The original report studied a cutoff between classical and Strassen multiplication and observed unexpectedly large discrepancies in a small quadrant after amplifying rows and columns. Its notebook compared a hybrid with a Python loop. Its error plots compared two rounded products. The first graduate extension used an exact reference, dyadic outside equilibration, and a single square decomposition. Here the design variable is the sequence of decompositions itself. We certify the base identities, optimize their ordering, then test the cost and accuracy of executing them. The published decomposition tables and the general idea of composing bilinear schemes are prior work. Our analytical claims concern the specified schedules and models. The study makes no claim of a new record for the matrix multiplication exponent.
+
+\noindent\textbf{Reading the results.} Sections~\ref{sec:basic}--\ref{sec:wordmodel} connect a two-by-two identity to asymptotic complexity. Section~\ref{sec:wordorder} solves the finite ordering problem. Sections~\ref{sec:support}--\ref{sec:accuracy} trace roundoff to the operands that contribute to each output. The compiled experiments and Section~\ref{sec:tensorapplication} put those counts beside wall time and storage.
+
+\clearpage
+\section{Starting with seven products}\label{sec:basic}
+Ordinary multiplication of two \(2\times2\) block matrices takes eight products. Strassen replaces a product with additions by reusing intermediate products in multiple outputs. For example, write the rows of the left matrix as \((a,b),(c,d)\) and the rows of the right as \((e,f),(g,h)\). One convenient numbering is
+\[
+\begin{array}{lll}
+ p_1=(a+d)(e+h), & p_2=(c+d)e, & p_3=a(f-h),\\
+ p_4=d(g-e), & p_5=(a+b)h, & p_6=(c-a)(e+f),\\
+ p_7=(b-d)(g+h).
+\end{array}
+\]
+Then \(C_{11}=p_1+p_4-p_5+p_7=ae+bg\). The \(dh\) terms cancel; they can be much larger than \(ae+bg\). The remaining entries are \(p_3+p_5,\ p_2+p_4,\ p_1-p_2+p_3+p_6\), respectively. Expanding these formulas proves them even for noncommuting blocks, since left factors always precede right factors. The implementation selects the order of sums by the coefficient tables. The undergraduate code accumulated \(p_3\) before subtracting \(p_2\) in \(C_{22}\). Such changes preserve the algebraic identity and can change rounding.
+
+If the same rule is used down to scalar leaves, the recurrence for the arithmetic work on compatible square matrices is \(T(n)=7T(n/2)+18(n/2)^2\). Consequently \(T(n)=\Theta(n^{\log_2 7})\). If the rule is applied just once, the seven half-sized classical products still cost \(\Theta(n^3)\). For example at \(n=3072\) the two-level hybrid saves \(1-(7/8)^2=23.4375\%\) of the classical scalar multiplications. Its actual runtime must also pay for the linear forms and for calling 49 smaller GEMMs.
+
+\paragraph{Rank and the exponent.}
+Over a specified field, the exponent \(\omega\) is the infimum of \(\alpha\) for which square matrices can be multiplied with \(O(n^\alpha)\) arithmetic operations. A particular exact bilinear decomposition supplies a constructive upper bound. A fixed finite construction, its tensor powers, and a limit of decompositions answer different questions. Border rank allows a tensor to be obtained as a limit of tensors with a bounded number of rank-one terms. Turning such algebraic degenerations into asymptotic bounds involves further constructions. A limiting parameter is not a working-precision BLAS kernel \cite{bini}. The laser method uses tensor powers and asymptotic extraction. For perspective, Alman et al.’s asymmetric analysis combined with the optimization of Dupont et al.\ gives \(\omega<2.371177\) \cite{asymmetry,dupont}. That published line of work supplies context for the gap between asymptotic and implementable performance.
+
+The underlying field matters as well. Fawzi et al.\ found a 47-product \(4\times4\) scheme over \(\mathbb F_2\), improving on the 49 products of two Strassen levels there \cite{alphatensor}. Cancellation modulo two can invalidate a proposed lift of the same coefficients to real arithmetic. We check integer identities, entry by entry, before running them in floating point. A verified identity certifies the number of products supplied and leaves the question of minimal tensor rank open.
+
+\input{theory}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth]{results/operation_regimes.png}
+\caption{Exact unweighted scalar arithmetic counts. Left, one word acts on a square with side equal to its block-grid side times \(b\). Right, the word repeats on compatible squares until the leaves are scalar. The dashed line is classical multiplication. The two panels distinguish increasing leaf size from increasing recursion depth.}\label{fig:count}\end{figure}
+
+\paragraph{Finite arithmetic crossover.}
+A square word with aggregate split \(s\), \(R\) leaf products and \(a\) linear additions at scalar block size has cost \(2Rb^3+(a-R)b^2\) on a square of side \(sb\). Compare to \(2s^3b^3-s^2b^2\). For \(R<s^3\) a saving requires \(b>(a-R+s^2)/(2(s^3-R))\). The first compatible sizes under this count are 16 for Strassen, 27 for the 23-product scheme, and 48 for one ABC word. The corresponding machine crossovers depend on memory, leaf efficiency and implementation. Figure~\ref{fig:count} is fully determined by the coefficient tables.
+
+\input{stability}
+\clearpage
+\input{systems}
+\input{contraction}
+
+\section{What an exponent leaves undecided}
+For a prescribed set of base schemes, exchanging levels can leave the product count, padding and leaf dimensions fixed. It can still change the widths of temporary blocks, the number of additions, and which large values meet in a rounded sum. The arithmetic optimizer can therefore serve as a first filter. In the three-rotation family the longest-eligible-axis rule exactly solves that objective at equal weights. When its minimizers tie, or when one can afford a small increase, the scale-interval calculation adds a criterion grounded in the input's exterior units. The wide example makes that choice concrete. Its selected BAC word has median \(\eta=3.04\times10^{-12}\), while the classical baseline on the same cases has median \(2.39\times10^{-16}\). The intervention compares two fast orders and retains a measurable accuracy cost against classical multiplication.
+
+At the hardware level, compiled recursion changes the outcome of the cutoff experiment. On this machine and benchmark the 3072-square two-level native schedule beat the prepared DGEMM in each of nine rounds. Its median absolute times were 828.2 and 923.2 ms respectively. An independent two-method replication recovered the square speedup and failed to recover the selected rectangular timing inversion. The finite-size result coexists with a much smaller theoretical exponent for other algorithms and with other shapes where the direct GEMM was faster. Packing a four-way tensor supplied an additional cost that changed end-to-end time even at fixed matrix dimensions. For this contraction, setting all six extents to \(h\) yields three flattened dimensions of \(h^2\). Classical multiplication costs \(\Theta(h^6)\); full Strassen recursion costs \(O(h^{2\log_2 7})\) with \(O(h^4)\) packing. Unequal growth of the extents instead gives a rectangular multiplication problem. An arbitrary network of contractions also requires choosing a contraction order and handling its intermediate tensors.
+
+\paragraph{What remains open.}
+The scale certificate computes sufficient conditions by expanding structural supports. Can it be evaluated on long words without storing all product paths? The count optimizer compresses states by prefix multiplicities, whereas scale geometry remembers digit order. A compressed state sufficient for both would make constrained optimization possible on deeper trees. The tested code materializes input combinations; published fused kernels combine linear work with packing or microkernel updates \cite{huang}. Measuring how well the order rule transfers to such schedules would separate effects of the formula from effects of the implementation. The CPU study fixes one BLAS, one core and one input ensemble. The experiment makes no prediction for GPU memory hierarchies, multithreaded timings, new decomposition tables, or arbitrary accuracy masks.
+
+\section*{Reproduction and research provenance}
+The archive contains the complete source and exact coefficient tables. The root README gives the portable proof checks and accuracy runs, the Windows native build used for the performance study, and the tensor application commands. The \texttt{results/} directory holds each seed and timing round. The integer coefficient checker, exhaustive small order enumerations, independent rational dot-product tests and human-readable proofs provide complementary evidence. The former verifies finite identities. The proofs quantify over input sizes and admissible schedules. The programs in this study are not a mechanization of those proofs in a proof assistant.
+
+The starting point is Xiaoyan He's undergraduate \emph{Efficiency and Stability of Strassen Algorithm} (May 2023), including \texttt{report.tex}, \texttt{strassen.py} and \texttt{draft.ipynb} at \href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/ec69f95db084cc531632e5dbce980f0ece6941d8}{revision ec69f95}. The earlier local graduate study, \emph{Where Strassen Loses Digits}, supplies the exact-reference approach and the underflow example. The new code uses a common product-column ordering across all decompositions. Provenance, source hash and reuse notices for the three supplied tables are in \texttt{data/SOURCES.md}.
+
+\begin{thebibliography}{10}\small
+\bibitem{strassen} V. Strassen. \href{https://doi.org/10.1007/BF02165411}{Gaussian elimination is not optimal}. \emph{Numerische Mathematik} 13 (1969), 354--356.
+\bibitem{bini} D. Bini, G. Lotti and F. Romani. \href{https://doi.org/10.1137/0209053}{Approximate solutions for the bilinear form computational problem}. \emph{SIAM Journal on Computing} 9 (1980), 692--697.
+\bibitem{asymmetry} J. Alman, R. Duan, V. Vassilevska Williams, Y. Xu, Z. Xu and R. Zhou. \href{https://arxiv.org/abs/2404.16349v3}{More asymmetry yields faster matrix multiplication}. Revised preprint, 2026.
+\bibitem{dupont} E. Dupont et al. \href{https://arxiv.org/abs/2608.16884}{Improving the matrix multiplication exponent with modern optimization and AlphaEvolve}. Preprint, 2026.
+\bibitem{alphatensor} A. Fawzi et al. \href{https://doi.org/10.1038/s41586-022-05172-4}{Discovering faster matrix multiplication algorithms with reinforcement learning}. \emph{Nature} 610 (2022), 47--53.
+\bibitem{benson} A. R. Benson and G. Ballard. \href{https://arxiv.org/abs/1409.2908}{A framework for practical parallel fast matrix multiplication}. PPoPP, 2015.
+\bibitem{huang} J. Huang, L. Rice, D. A. Matthews and R. A. van de Geijn. \href{https://arxiv.org/abs/1611.01120}{Generating families of practical fast matrix multiplication algorithms}. IPDPS, 2017.
+\bibitem{ballard} G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz and O. Schwartz. \href{https://doi.org/10.1137/15M1032168}{Improving the numerical stability of fast matrix multiplication}. \emph{SIAM Journal on Matrix Analysis and Applications} 37 (2016), 1382--1418.
+\bibitem{communication} G. Ballard, J. Demmel, O. Holtz and O. Schwartz. \href{https://arxiv.org/abs/1109.1693}{Graph expansion and communication costs of fast matrix multiplication}. \emph{Journal of the ACM} 59 (2012), article 32.
+\bibitem{tensor} J. Huang, D. A. Matthews and R. A. van de Geijn. \href{https://doi.org/10.1137/17M1135578}{Strassen's algorithm for tensor contraction}. \emph{SIAM Journal on Scientific Computing} 40 (2018).
+\end{thebibliography}
+\end{document}

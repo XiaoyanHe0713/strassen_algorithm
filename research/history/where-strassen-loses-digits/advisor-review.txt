@@ -1,0 +1,45 @@
+Where Strassen loses digits
+Independent advisor review | December 4, 2026
+
+FINAL DECISION     PASS — 3 of 3 advisors
+Reviewed archive   strassen-graduate-project.zip
+Archive SHA-256    AF8A5E2BAB8146C6772B15DD139C2C351797C6CB806208995459E7DAFCC4C00E
+Report SHA-256     DE32727A10EA1EFA50764EB04BE74D31ED4B48A8FAFC40D7BE2322A79593087F
+
+The student group built the kernel, theory and accuracy experiments. Three
+different advisor agents reviewed frozen archives in separate working copies.
+Each chose its own verdict. The first archive received three requests for
+revision. Every advisor then issued a PASS for the final archive identified
+above, with no outstanding required changes.
+
+NUMERICAL ANALYSIS — PASS
+The advisor checked the quadrant-dependent forward bound, the two forms of
+covariance, and the worked examples. Independent symbolic expansions tested
+132 entry paths. Exact rational checks covered 405 entries including padding.
+The advisor found an underflow exception to an insufficiently qualified raw
+covariance claim. The final paper states the intermediate-range condition on
+pages 7 and 8. The advisor reproduced the example and verified why the balanced
+theorem on page 4 uses a weaker hypothesis.
+
+SCIENTIFIC COMPUTING AND PERFORMANCE — PASS
+The advisor regenerated all six accuracy CSV files and both figures byte for
+byte from an extracted copy. Checks included 272 additional kernel cases and
+all 36 timing summaries derived from 324 recorded observations. An independent
+full timing run gave the same qualitative result. A transcription correction
+changed the n=128, balanced-depth-two paired time ratio to 8.11, the value
+obtained by rounding 8.114865962632006. The final TeX and PDF agree.
+
+RESEARCH DESIGN AND PRESENTATION — PASS
+The advisor traced the graduate question back to the original report, code
+and timing notebook, and checked the research attribution. Independent checks
+covered rational dot products for 16 map entries, the six 100-fold medians,
+the two fitted growth slopes, and the irregular-pattern discrepancy counts.
+The advisor rendered all nine final pages, verified the corrected heading
+layout and timing entry, and checked the range assumptions and new example.
+
+FINAL VERIFICATION
+All 14 kernel tests and the exact-oracle self-check passed. The final archive
+changed the report source, rendered report, and regression test file. The
+advisors verified that the kernel, experiment programs, measurements and
+figures retained their reviewed contents. The standalone PDF is identical
+to the copy inside the archive.

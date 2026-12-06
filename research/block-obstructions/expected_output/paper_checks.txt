@@ -1,0 +1,28 @@
+﻿1. block-level occurrences: 32; genuine 8; ghost 24; distinct ghost (A block, B block, output): 12
+   A00 B00 -> C11: signs [1, -1], coefficient of (rho, sigma, d) = (-1, -1, 0), arc rho -> sigma-bar
+   A00 B01 -> C11: signs [1, -1], coefficient of (rho, sigma, d) = (-1, 0, 0), arc rho -> O
+   A00 B11 -> C00: signs [1, -1], coefficient of (rho, sigma, d) = (0, 1, 1), arc sigma-bar -> d
+   A00 B11 -> C01: signs [-1, 1], coefficient of (rho, sigma, d) = (0, 0, 1), arc O -> d
+   A00 B11 -> C11: signs [1, -1], coefficient of (rho, sigma, d) = (-1, 0, 1), arc rho -> d
+   A01 B11 -> C00: signs [-1, 1], coefficient of (rho, sigma, d) = (0, 1, 0), arc sigma-bar -> O
+   A10 B00 -> C11: signs [-1, 1], coefficient of (rho, sigma, d) = (0, -1, 0), arc O -> sigma-bar
+   A11 B00 -> C00: signs [1, -1], coefficient of (rho, sigma, d) = (1, 0, -1), arc d -> rho
+   A11 B00 -> C10: signs [1, -1], coefficient of (rho, sigma, d) = (0, 0, -1), arc d -> O
+   A11 B00 -> C11: signs [1, -1], coefficient of (rho, sigma, d) = (0, -1, -1), arc d -> sigma-bar
+   A11 B10 -> C00: signs [1, -1], coefficient of (rho, sigma, d) = (1, 0, 0), arc O -> rho
+   A11 B11 -> C00: signs [1, -1], coefficient of (rho, sigma, d) = (1, 1, 0), arc sigma-bar -> rho
+   ghost occurrences per output block: {(0, 0): 10, (0, 1): 2, (1, 0): 2, (1, 1): 10}
+2. n = 1: pairings per index 2; labelled relabellings 8; up to the global flip 4
+2. n = 2: pairings per index 12; labelled relabellings 1728; up to the global flip 864
+2. n = 3: pairings per index 120; labelled relabellings 1728000; up to the global flip 864000
+   n = 1: vertices 4, arc types 12, simple cycles 20, relabellings in the solver 4
+   n = 2: vertices 7, arc types 36, simple cycles 936, relabellings in the solver 864
+3. largest change of the excess under the global flip, 864 relabellings x 40 random inputs: 1.8e-15
+4. (type of A, type of B, type of the complemented transposed product pattern) over the 12 failing representatives: {('P', 'Q', 'R'): 4, ('P', 'R', 'Q'): 4, ('Q', 'P', 'R'): 1, ('Q', 'R', 'P'): 1, ('R', 'P', 'Q'): 1, ('R', 'Q', 'P'): 1}
+5. orbit sizes under row and column permutations: {'P': 24, 'Q': 96, 'R': 96}
+   pairs with A of type P, B of type Q and third pattern of type R: 2304 (of 2304 pairs with these two types)
+   pairs with A of type P, B of type R and third pattern of type Q: 2304 (of 2304 pairs with these two types)
+   pairs with A of type Q, B of type P and third pattern of type R: 2304 (of 2304 pairs with these two types)
+   pairs with A of type Q, B of type R and third pattern of type P: 2304 (of 9216 pairs with these two types)
+   pairs with A of type R, B of type P and third pattern of type Q: 2304 (of 2304 pairs with these two types)
+   pairs with A of type R, B of type Q and third pattern of type P: 2304 (of 9216 pairs with these two types)

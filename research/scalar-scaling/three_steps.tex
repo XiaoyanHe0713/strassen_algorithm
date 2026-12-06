@@ -1,0 +1,28 @@
+\subsection{How many standard scaling steps suffice?}
+The comparison with ordinary equilibration can be sharpened. The interval-endpoint construction gives a direct choice of coordinates, including integer shifts on power-of-two inputs. Standard inside--outside scaling followed by the same threshold sort already suffices in exact real arithmetic.
+
+\begin{proposition}\label{prop:oio}
+For dense nonzero scalar \(2\times2\) inputs, apply ideal continuous \(I,O\) as defined in Section~\ref{sec:scaling}. Sorting left rows by increasing threshold and right columns by decreasing threshold gives zero restored peak gap at all four outputs.
+\end{proposition}
+\begin{proof}
+Use the notation of Section~\ref{sec:gauges}, and write \(X=[x_-,x_+]\), \(Y=[y_-,y_+]\) for the threshold intervals. For the unscaled left operand put \(u_0=\max_i a_{i0}-\max_i a_{i1}\); for the right put \(v_0=\max_j b_{1j}-\max_j b_{0j}\). Then \(u_0\in X\) and \(v_0\in Y\): for example \(a_{i1}+x_-\le a_{i0}\le a_{i1}+x_+\) for both rows, so the same inequalities hold after taking maxima. The standard inside step selects the relative shift
+\[
+ t=\tfrac12(u_0+v_0),\qquad (x_-+y_-)/2\le t\le(x_++y_+)/2 .
+\]
+The outside step then sets the largest magnitude in each left row and right column to one.
+Sort the rows by increasing threshold and the columns by decreasing threshold. Write the resulting normalized magnitudes in row-major order as \((a,b;c,d)\), \((e,f;g,h)\). Then \(a\le c,\ d\le b,\ e\le f,\ h\le g\), since the normalized magnitudes are monotone functions of the corresponding thresholds. Expanding the standard formula, the distinct unsigned monomials at the top-left output are \(ae,ah,bg,bh,de,dg,dh\); at bottom right they are \(ae,af,ah,ce,cf,de,dh\). Apart from \(ah,de\), the four elementary inequalities above bound every entry of each list by its output's genuine peak. The off-diagonals have only one extra term each: \(ah\) at top right and \(de\) at bottom left.
+
+It remains to bound \(ah\) on row zero or column one and \(de\) on row one or column zero. Write \((x)_+=\max(x,0)\). Since \(2t\ge x_-+y_-\),
+\[
+ -\log_2(ah)=(t-x_-)_+ +(t-y_-)_+
+ \ \ge\ \max(|t-x_-|,|t-y_-|).
+\]
+Indeed the sum of the two signed arguments is nonnegative, so their positive parts dominate each absolute value. Every genuine peak in row zero is at least the smaller of its two left magnitudes, \(2^{-|t-x_-|}\), since each right column has a unit entry. Every genuine peak in column one is similarly at least \(2^{-|t-y_-|}\). This handles \(ah\). For \(de\) the same calculation uses \((x_+-t)_+ +(y_+-t)_+\) and the upper midpoint inequality. All inequalities admit ties. Thus sorting alone suffices.
+\end{proof}
+
+This also covers \(O,I,O\): apply the proposition to the pair produced by the initial outside step, which preserves the row and column threshold orders. A single example shows why two steps are sometimes necessary even when the step and route can depend on the input. Take log magnitudes \((1,0;1,0)\) and \((1,0;1,1)\). Before scaling, and after \(O\) alone, every route has worst gap one. After \(I\) alone the gaps, in lexicographic order of the row, inner and column swap bits, are \((1,1/2,1/2,1,1,1/2,1/2,1)\). These values follow by substitution in the 32 path inequalities; the test suite checks each one. Scaling the input logarithms by \(h>0\) scales all the gaps by \(h\). Thus an adaptive choice of at most one standard step and any coordinate route can have unbounded worst gap in the real magnitude model.
+This gives a second explanation for good scalar accuracy with a route search after standard equilibration. Proposition~\ref{prop:oio} concerns ideal continuous factors and a peak criterion. Actual continuous preprocessing and restoration introduce additional floating-point errors. The dyadic constructions give explicit finite-precision bounds with exactly reversible shifts.
+
+
+
+

@@ -1,0 +1,4 @@
+4+2 split, inner same side, columns same side: smallest excess 0.0000 levels (18000 relabellings examined); best: rows [[2, 3, 4, 5], [0, 1, 6, 7]] inner [[0, 2, 3, 4], [1, 6, 7, 5]] cols [[1, 3, 4, 5], [0, 2, 6, 7]]
+4+2 split, inner same side, columns flipped: smallest excess 0.0000 levels (445200 relabellings examined); best: rows [[1, 3, 4, 5], [0, 6, 2, 7]] inner [[0, 1, 3, 5], [6, 4, 2, 7]] cols [[6, 0, 2, 7], [1, 3, 4, 5]]
+4+2 split, inner flipped, columns same side: smallest excess 0.0000 levels (38400 relabellings examined); best: rows [[2, 3, 4, 5], [0, 6, 1, 7]] inner [[2, 6, 7, 0], [1, 3, 4, 5]] cols [[1, 2, 3, 4], [0, 6, 5, 7]]
+4+2 split, inner flipped, columns flipped: smallest excess 0.0000 levels (3000 relabellings examined); best: rows [[2, 3, 4, 5], [0, 1, 6, 7]] inner [[0, 2, 6, 7], [1, 3, 4, 5]] cols [[6, 7, 3, 4], [0, 1, 2, 5]]

@@ -1,0 +1,33 @@
+{
+  "processor": "Intel(R) Core(TM) Ultra 9 386H",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "threadpoolctl": "3.6.0",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ],
+  "symbol": "scipy_cblas_dgemm64_",
+  "logical_cpu": 0,
+  "rounds": 9,
+  "inputs": "binary64 contiguous, independent standard normal; seed 18771 + case index",
+  "order_seed": "89301 + case index",
+  "clock": "perf_counter_ns",
+  "cases": [
+    "square",
+    "inner",
+    "wide",
+    "odd",
+    "large",
+    "reference",
+    "largest"
+  ]
+}
