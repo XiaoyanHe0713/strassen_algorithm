@@ -1,0 +1,91 @@
+{
+  "model": "heisenberg",
+  "length": 100,
+  "chi_cap": 64,
+  "sweeps": 5,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "spin-1 Neel",
+  "site": 49,
+  "sweep_index_zero_based": 3,
+  "direction": "right",
+  "lanczos_iterations": 6,
+  "small_explicit_matrix_error": 0.0,
+  "einsum": "axb,xyip,yzjq,czd,bpqc->aijd",
+  "matvec_count": 6,
+  "vector_count": 6,
+  "tensor_shapes": {
+    "L": [
+      64,
+      5,
+      64
+    ],
+    "W0": [
+      5,
+      5,
+      3,
+      3
+    ],
+    "W1": [
+      5,
+      5,
+      3,
+      3
+    ],
+    "R": [
+      64,
+      5,
+      64
+    ]
+  },
+  "theta_shape": [
+    64,
+    3,
+    3,
+    64
+  ],
+  "relative_replay_errors": [
+    7.476102214305645e-17,
+    1.1245732800753649e-16,
+    1.1173764734013004e-16,
+    1.0949854456662815e-16,
+    1.1253936354047607e-16,
+    1.0765792706220564e-16
+  ],
+  "local_ritz_value": -138.94008557657165,
+  "relative_ritz_residual": 7.66907511742813e-09,
+  "export": "TeNPy label-ordered dense arrays, stored in NumPy C layout",
+  "dtype": "float64",
+  "exported_strides_bytes": {
+    "L": [
+      2560,
+      512,
+      8
+    ],
+    "W0": [
+      360,
+      72,
+      24,
+      8
+    ],
+    "W1": [
+      360,
+      72,
+      24,
+      8
+    ],
+    "R": [
+      2560,
+      512,
+      8
+    ],
+    "theta": [
+      4608,
+      1536,
+      512,
+      8
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "input_bundle_sha256": "b361e4a6b481b9b3467b03f54a677096203d65888622fdfb0a47f01df1ea9402",
+  "files": {
+    "cuda_replay.py": "029692b936546b8e7345d7b250b68cba29c396bf43525dfacab0f9455b508be0",
+    "planner.py": "9cd13c3dcb3989266b98275fb4817bce035fc58eccf2162c67c50c226bdbad32",
+    "traces/ising.json": "9cae254e3b0b0a16a2721fc5573b8a084fc4bb77ebce2cdf5aad46ccf4b29005",
+    "traces/ising.npz": "63062595504f0657cc4105b5b618e7b19f532a8c6173593ac225883d804756e3",
+    "traces/heisenberg.json": "02002df32d3f00f66d5e0541c22726548a72957a5b214d4c1d6c43cddcbed3c7",
+    "traces/heisenberg.npz": "4dae6a33932f81aa7adf689aea43746af0d835bbda9aa8abae82f09bdc7cf701"
+  },
+  "source_note": "The CUDA script, both array archives and their sidecars match the released files byte for byte. Subsequent changes to planner.py affected only CPU plan evaluation and selection. The two imported GPU tree functions and all their helpers are unchanged."
+}

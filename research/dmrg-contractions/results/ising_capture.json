@@ -1,0 +1,86 @@
+{
+  "model": "ising",
+  "length": 100,
+  "chi_cap": 64,
+  "sweeps": 5,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "all-up",
+  "tenpy": "1.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "python": "3.12.10",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "num_threads": 1
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.dev",
+      "num_threads": 1
+    }
+  ],
+  "trace_instrumented": true,
+  "method": "tenpy",
+  "seconds": 17.5262275999994,
+  "energy_expectation": -126.96187673968045,
+  "reference_energy": -126.961876739681,
+  "absolute_energy_error": 5.542233338928781e-13,
+  "seconds_to_absolute_energy_error": {
+    "0.1": 2.105952299956698,
+    "0.01": 5.3510827999562025,
+    "0.001": 5.3510827999562025,
+    "0.0001": 5.3510827999562025
+  },
+  "explicit_small_matvec_error": 0.0,
+  "trajectory": [
+    {
+      "sweep": 1,
+      "local_energy": -126.9290279811159,
+      "energy_expectation": -126.92902798111591,
+      "seconds": 2.105952299956698,
+      "chi": 4,
+      "discarded_weight": 0.0
+    },
+    {
+      "sweep": 2,
+      "local_energy": -126.96180263252033,
+      "energy_expectation": -126.96180263252026,
+      "seconds": 5.3510827999562025,
+      "chi": 16,
+      "discarded_weight": 0.0
+    },
+    {
+      "sweep": 3,
+      "local_energy": -126.96187673875889,
+      "energy_expectation": -126.96187673875878,
+      "seconds": 11.047660399985034,
+      "chi": 64,
+      "discarded_weight": 9.810473977251189e-27
+    },
+    {
+      "sweep": 4,
+      "local_energy": -126.96187673967945,
+      "energy_expectation": -126.96187673967941,
+      "seconds": 14.385085299960338,
+      "chi": 64,
+      "discarded_weight": 1.3397430597339125e-16
+    },
+    {
+      "sweep": 5,
+      "local_energy": -126.96187673967971,
+      "energy_expectation": -126.9618767396798,
+      "seconds": 17.172790999989957,
+      "chi": 64,
+      "discarded_weight": 4.0032524946803986e-17
+    }
+  ]
+}

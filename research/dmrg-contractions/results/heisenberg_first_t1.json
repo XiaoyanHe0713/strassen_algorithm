@@ -1,0 +1,13 @@
+{
+  "trace": "heisenberg.npz",
+  "profile": "heisenberg_plans_t1.json",
+  "threads": 1,
+  "timing_scope": "fresh process after imports and trace load, archived recipe",
+  "specialize_and_prepare_seconds": 0.0003074000123888254,
+  "first_matvec_seconds": 0.002629700000397861,
+  "total_to_first_result_seconds": 0.0029371000127866864,
+  "first_relative_l2": 2.144636598810135e-16,
+  "modeled_array_peak_bytes": 4456080,
+  "python_numpy_traced_peak_bytes": 4468788,
+  "memory_scope": "separate replay of new Python/NumPy-tracked allocations, excluding inputs and BLAS-private memory"
+}

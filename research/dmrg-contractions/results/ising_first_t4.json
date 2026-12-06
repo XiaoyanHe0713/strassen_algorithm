@@ -1,0 +1,13 @@
+{
+  "trace": "ising.npz",
+  "profile": "ising_plans_t4.json",
+  "threads": 4,
+  "timing_scope": "fresh process after imports and trace load, archived recipe",
+  "specialize_and_prepare_seconds": 0.0005799999926239252,
+  "first_matvec_seconds": 0.0005493000498972833,
+  "total_to_first_result_seconds": 0.0011293000425212085,
+  "first_relative_l2": 3.199618223886742e-16,
+  "modeled_array_peak_bytes": 2097152,
+  "python_numpy_traced_peak_bytes": 2109884,
+  "memory_scope": "separate replay of new Python/NumPy-tracked allocations, excluding inputs and BLAS-private memory"
+}

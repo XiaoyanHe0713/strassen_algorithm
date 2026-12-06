@@ -1,0 +1,5 @@
+# CPU reference environment (Python 3.12.10)
+numpy==2.5.4
+scipy==1.18.1
+threadpoolctl==3.6.0
+physics-tenpy==1.1.1

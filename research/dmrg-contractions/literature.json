@@ -1,0 +1,133 @@
+[
+  {
+    "id": "huang",
+    "title": "Strassen’s Algorithm for Tensor Contraction",
+    "author": "Huang, Matthews and van de Geijn",
+    "kind": "2018 journal article",
+    "url": "https://arxiv.org/abs/1704.03092",
+    "tags": [
+      "binary contraction",
+      "rank seven",
+      "fused packing",
+      "CPU"
+    ],
+    "evidence": "Fuses Strassen with block-scatter packing for a pair of tensors. The paper reports up to 1.3× on its systems."
+  },
+  {
+    "id": "gray",
+    "title": "Hyper-optimized tensor network contraction",
+    "author": "Gray and Kourtis",
+    "kind": "2021 journal article",
+    "url": "https://quantum-journal.org/papers/q-2021-03-15-410/",
+    "tags": [
+      "tensor network",
+      "tree search",
+      "hypergraph partitioning",
+      "quantum simulation"
+    ],
+    "evidence": "Searches contraction trees using hypergraph partitioning and other heuristics. Provides a baseline for choosing a network tree."
+  },
+  {
+    "id": "lu",
+    "title": "Empirical performance model-driven data layout optimization and library call selection for tensor contraction expressions",
+    "author": "Lu et al.",
+    "kind": "2012 journal article",
+    "url": "https://www.csc.lsu.edu/~gb/TCE/Publications/LayoutOpt-JPDC12.pdf",
+    "tags": [
+      "tensor network",
+      "layout",
+      "BLAS",
+      "empirical cost"
+    ],
+    "evidence": "Optimizes layout choices for contractions with empirically determined costs. Intermediate layout is already a research decision in prior work."
+  },
+  {
+    "id": "miao",
+    "title": "Constraint Driven Global Data Layout Optimization for Tensor Expressions",
+    "author": "Miao and Jarvis",
+    "kind": "2026 conference paper",
+    "url": "https://doi.org/10.1007/978-3-032-35248-4_1",
+    "tags": [
+      "tensor network",
+      "layout",
+      "BLAS",
+      "fused packing",
+      "empirical cost",
+      "CPU",
+      "GPU"
+    ],
+    "evidence": "Selects permutations and BLAS or fused GETT using profiling; evaluates both binary contractions and network expressions."
+  },
+  {
+    "id": "levy",
+    "title": "Distributed-Memory DMRG via Sparse and Dense Parallel Tensor Contractions",
+    "author": "Levy, Solomonik and Clark",
+    "kind": "2020 research paper",
+    "url": "https://arxiv.org/abs/2007.05540",
+    "tags": [
+      "DMRG",
+      "tensor network",
+      "CPU",
+      "symmetry"
+    ],
+    "evidence": "Uses sparsity and parallel tensor contractions in DMRG. Dense execution and charge-sector execution require separate comparisons."
+  },
+  {
+    "id": "tenpy",
+    "title": "TwoSiteH",
+    "author": "TeNPy developers",
+    "kind": "software documentation",
+    "url": "https://tenpy.readthedocs.io/en/stable/reference/tenpy.algorithms.mps_common.TwoSiteH.html",
+    "tags": [
+      "DMRG",
+      "tensor network",
+      "fixed operands",
+      "environment caching"
+    ],
+    "evidence": "The combined operator assembles environment–MPO tensors and reuses them across matvecs. Both combined and uncombined paths are necessary baselines."
+  },
+  {
+    "id": "benchmark",
+    "title": "Performance Benchmarking: Software for the Density Matrix Renormalization Group",
+    "author": "Sehlstedt, Bientinesi and Karlsson",
+    "kind": "July 2026 preprint",
+    "url": "https://arxiv.org/abs/2607.28369",
+    "tags": [
+      "DMRG",
+      "CPU",
+      "time to energy",
+      "symmetry"
+    ],
+    "evidence": "Provides open-chain fixtures, energy references and symmetry settings; compares time to solution quality."
+  },
+  {
+    "id": "pastor",
+    "title": "Learning to Rank Tensor Network Contraction Plans for GPU-Accelerated Quantum Circuit Simulation",
+    "author": "Pastor, Castillo and Badia",
+    "kind": "August 2026 preprint",
+    "url": "https://arxiv.org/abs/2608.05819",
+    "tags": [
+      "tensor network",
+      "tree search",
+      "empirical cost",
+      "GPU",
+      "quantum simulation"
+    ],
+    "evidence": "Studies GPU execution time of candidate contraction plans for circuits. Shape-aware timing is already an established problem."
+  },
+  {
+    "id": "sidebottom",
+    "title": "Fast matrix multiplication: mixing fast, accurate schemes over a vendor GEMM, chosen by a calibrated planner",
+    "author": "Sidebottom",
+    "kind": "November 2026 preprint",
+    "url": "https://arxiv.org/abs/2611.38484",
+    "tags": [
+      "binary contraction",
+      "rank seven",
+      "empirical cost",
+      "CPU",
+      "BLAS"
+    ],
+    "evidence": "Uses calibrated measurements to choose among fast matrix algorithms over vendor GEMM. A generic dispatcher alone would overlap this work."
+  }
+]

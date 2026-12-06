@@ -1,0 +1,387 @@
+{
+  "seed": 20261209,
+  "numpy": "2.5.4",
+  "backend": "C11 AVX2/FMA, fused panel packing and output updates, 4x8 kernel",
+  "pool": {
+    "1": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.34.106.0",
+        "num_threads": 1,
+        "architecture": "Haswell"
+      }
+    ],
+    "4": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.34.106.0",
+        "num_threads": 4,
+        "architecture": "Haswell"
+      }
+    ]
+  },
+  "rounds": 11,
+  "methodology": "inputs are contiguous matrices; streamed rank seven reuses a prepared output and arena; other methods allocate output per call",
+  "summaries": [
+    {
+      "model": "ising",
+      "node": "uncombined-left",
+      "threads": 1,
+      "median_us": {
+        "prepared-streamed-rank7": 134.84545454545454,
+        "packed-rank7": 114.20000000000002,
+        "packed-classical": 736.0545454545455,
+        "openblas": 114.31428571428572
+      },
+      "fastest": "packed-rank7"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-site0",
+      "threads": 1,
+      "median_us": {
+        "packed-classical": 1261.65,
+        "packed-rank7": 207.5,
+        "prepared-streamed-rank7": 88.41176470588235,
+        "openblas": 32.108333333333334
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-site1",
+      "threads": 1,
+      "median_us": {
+        "packed-rank7": 286.65000000000003,
+        "openblas": 38.166666666666664,
+        "packed-classical": 145.65454545454546,
+        "prepared-streamed-rank7": 230.58571428571432
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-right",
+      "threads": 1,
+      "median_us": {
+        "prepared-streamed-rank7": 138.38181818181818,
+        "packed-rank7": 154.4857142857143,
+        "openblas": 113.20000000000002,
+        "packed-classical": 151.80833333333334
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-setup-left",
+      "threads": 1,
+      "median_us": {
+        "packed-classical": 70.57727272727273,
+        "openblas": 21.875
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-setup-right",
+      "threads": 1,
+      "median_us": {
+        "packed-classical": 28.695833333333336,
+        "openblas": 17.966666666666665
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-apply-left",
+      "threads": 1,
+      "median_us": {
+        "prepared-streamed-rank7": 251.4,
+        "packed-rank7": 220.9375,
+        "packed-classical": 234.9857142857143,
+        "openblas": 220.41428571428574
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-apply-right",
+      "threads": 1,
+      "median_us": {
+        "openblas": 225.70000000000002,
+        "packed-classical": 232.62857142857143,
+        "packed-rank7": 220.08,
+        "prepared-streamed-rank7": 253.625
+      },
+      "fastest": "packed-rank7"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-left",
+      "threads": 1,
+      "median_us": {
+        "openblas": 733.9666666666667,
+        "prepared-streamed-rank7": 500.375,
+        "packed-classical": 9724.5,
+        "packed-rank7": 695.7
+      },
+      "fastest": "prepared-streamed-rank7"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-site0",
+      "threads": 1,
+      "median_us": {
+        "packed-classical": 6390.8,
+        "openblas": 499.05
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-site1",
+      "threads": 1,
+      "median_us": {
+        "openblas": 507.45,
+        "packed-classical": 903.6
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-right",
+      "threads": 1,
+      "median_us": {
+        "prepared-streamed-rank7": 487.225,
+        "packed-rank7": 494.27500000000003,
+        "openblas": 421.90000000000003,
+        "packed-classical": 1310.5333333333333
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-setup-left",
+      "threads": 1,
+      "median_us": {
+        "openblas": 389.625,
+        "packed-classical": 1656.3
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-setup-right",
+      "threads": 1,
+      "median_us": {
+        "packed-classical": 5831.400000000001,
+        "openblas": 391.32000000000005
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-apply-left",
+      "threads": 1,
+      "median_us": {
+        "openblas": 1460.05,
+        "prepared-streamed-rank7": 1282.05,
+        "packed-rank7": 1440.95,
+        "packed-classical": 6210.3
+      },
+      "fastest": "prepared-streamed-rank7"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-apply-right",
+      "threads": 1,
+      "median_us": {
+        "openblas": 1177.7,
+        "packed-rank7": 1653.4,
+        "prepared-streamed-rank7": 1286.15,
+        "packed-classical": 1583.2
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-left",
+      "threads": 4,
+      "median_us": {
+        "openblas": 89.065,
+        "packed-rank7": 164.4090909090909,
+        "packed-classical": 819.3142857142857,
+        "prepared-streamed-rank7": 146.21428571428572
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-site0",
+      "threads": 4,
+      "median_us": {
+        "packed-rank7": 211.95000000000002,
+        "prepared-streamed-rank7": 84.07777777777778,
+        "packed-classical": 855.8083333333334,
+        "openblas": 35.19583333333333
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-site1",
+      "threads": 4,
+      "median_us": {
+        "prepared-streamed-rank7": 215.4625,
+        "packed-classical": 142.36666666666667,
+        "openblas": 35.275,
+        "packed-rank7": 186.625
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "uncombined-right",
+      "threads": 4,
+      "median_us": {
+        "prepared-streamed-rank7": 135.98181818181817,
+        "packed-classical": 127.4,
+        "openblas": 57.39523809523809,
+        "packed-rank7": 111.83
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-setup-left",
+      "threads": 4,
+      "median_us": {
+        "openblas": 20.1,
+        "packed-classical": 116.57142857142857
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-setup-right",
+      "threads": 4,
+      "median_us": {
+        "packed-classical": 775.75,
+        "openblas": 19.491666666666667
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-apply-left",
+      "threads": 4,
+      "median_us": {
+        "packed-classical": 156.5,
+        "openblas": 92.14999999999999,
+        "packed-rank7": 167.6,
+        "prepared-streamed-rank7": 254.9
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "ising",
+      "node": "cached-apply-right",
+      "threads": 4,
+      "median_us": {
+        "prepared-streamed-rank7": 315.9,
+        "packed-rank7": 185.55555555555554,
+        "openblas": 135.61428571428573,
+        "packed-classical": 344.2
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-left",
+      "threads": 4,
+      "median_us": {
+        "prepared-streamed-rank7": 1091.85,
+        "openblas": 433.5,
+        "packed-rank7": 468.02500000000003,
+        "packed-classical": 2700.65
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-site0",
+      "threads": 4,
+      "median_us": {
+        "packed-classical": 1591.2,
+        "openblas": 378.625
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-site1",
+      "threads": 4,
+      "median_us": {
+        "openblas": 264.6666666666667,
+        "packed-classical": 453.56666666666666
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "uncombined-right",
+      "threads": 4,
+      "median_us": {
+        "packed-classical": 504.05,
+        "prepared-streamed-rank7": 506.725,
+        "openblas": 164.3,
+        "packed-rank7": 270.1875
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-setup-left",
+      "threads": 4,
+      "median_us": {
+        "packed-classical": 483.06666666666666,
+        "openblas": 265.5
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-setup-right",
+      "threads": 4,
+      "median_us": {
+        "openblas": 392.575,
+        "packed-classical": 684.6333333333333
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-apply-left",
+      "threads": 4,
+      "median_us": {
+        "prepared-streamed-rank7": 1467.5,
+        "packed-rank7": 982.9,
+        "openblas": 762.8000000000001,
+        "packed-classical": 2752.5
+      },
+      "fastest": "openblas"
+    },
+    {
+      "model": "heisenberg",
+      "node": "cached-apply-right",
+      "threads": 4,
+      "median_us": {
+        "packed-rank7": 792.25,
+        "prepared-streamed-rank7": 1196.7,
+        "packed-classical": 1125.15,
+        "openblas": 502.03333333333336
+      },
+      "fastest": "openblas"
+    }
+  ]
+}

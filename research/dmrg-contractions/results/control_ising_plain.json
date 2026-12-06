@@ -1,0 +1,70 @@
+{
+  "model": "ising",
+  "length": 100,
+  "chi_cap": 32,
+  "sweeps": 3,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "all-up",
+  "tenpy": "1.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "python": "3.12.10",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "num_threads": 1
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.dev",
+      "num_threads": 1
+    }
+  ],
+  "trace_instrumented": false,
+  "method": "tenpy",
+  "seconds": 6.586848300008569,
+  "energy_expectation": -126.96187673547809,
+  "reference_energy": -126.961876739681,
+  "absolute_energy_error": 4.202917125439853e-09,
+  "seconds_to_absolute_energy_error": {
+    "0.1": 1.1176918999990448,
+    "0.01": 3.6156942000379786,
+    "0.001": 3.6156942000379786,
+    "0.0001": 3.6156942000379786
+  },
+  "explicit_small_matvec_error": null,
+  "trajectory": [
+    {
+      "sweep": 1,
+      "local_energy": -126.9290279811159,
+      "energy_expectation": -126.92902798111591,
+      "seconds": 1.1176918999990448,
+      "chi": 4,
+      "discarded_weight": 0.0
+    },
+    {
+      "sweep": 2,
+      "local_energy": -126.96180263252033,
+      "energy_expectation": -126.96180263252026,
+      "seconds": 3.6156942000379786,
+      "chi": 16,
+      "discarded_weight": 0.0
+    },
+    {
+      "sweep": 3,
+      "local_energy": -126.96187673547632,
+      "energy_expectation": -126.9618767354764,
+      "seconds": 6.455661299987696,
+      "chi": 32,
+      "discarded_weight": 4.541081429872645e-14
+    }
+  ]
+}

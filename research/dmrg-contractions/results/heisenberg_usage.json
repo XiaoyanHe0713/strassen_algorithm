@@ -1,0 +1,108 @@
+{
+  "model": "heisenberg",
+  "length": 100,
+  "chi_cap": 32,
+  "sweeps": 3,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "spin-1 Neel",
+  "tenpy": "1.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "python": "3.12.10",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "num_threads": 1
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.dev",
+      "num_threads": 1
+    }
+  ],
+  "trace_instrumented": false,
+  "method": "custom",
+  "seconds": 9.74922370002605,
+  "energy_expectation": -138.94004263417432,
+  "reference_energy": -138.940086166525,
+  "absolute_energy_error": 4.353235067355854e-05,
+  "seconds_to_absolute_energy_error": {
+    "0.1": 5.496088500018232,
+    "0.01": 5.496088500018232,
+    "0.001": 5.496088500018232,
+    "0.0001": 5.496088500018232
+  },
+  "explicit_small_matvec_error": null,
+  "trajectory": [
+    {
+      "sweep": 1,
+      "local_energy": -138.50219741867375,
+      "energy_expectation": -138.50219741867383,
+      "seconds": 1.867668000049889,
+      "chi": 9,
+      "discarded_weight": 0.0,
+      "recipe_use": {
+        "bonds_seen": 196,
+        "prepared_bonds": 196,
+        "dynamic_rank7_bonds": 0,
+        "setup_rank7_products": 0,
+        "matvecs": 2240,
+        "rank7_matvecs": 0,
+        "dynamic_rank7_products": 0
+      }
+    },
+    {
+      "sweep": 2,
+      "local_energy": -138.94001783402268,
+      "energy_expectation": -138.94001783402265,
+      "seconds": 5.496088500018232,
+      "chi": 32,
+      "discarded_weight": 3.687425878341621e-08,
+      "recipe_use": {
+        "bonds_seen": 392,
+        "prepared_bonds": 392,
+        "dynamic_rank7_bonds": 0,
+        "setup_rank7_products": 0,
+        "matvecs": 6386,
+        "rank7_matvecs": 0,
+        "dynamic_rank7_products": 0
+      }
+    },
+    {
+      "sweep": 3,
+      "local_energy": -138.9400426341737,
+      "energy_expectation": -138.94004263417378,
+      "seconds": 9.411932600021828,
+      "chi": 32,
+      "discarded_weight": 1.1955236503245175e-07,
+      "recipe_use": {
+        "bonds_seen": 588,
+        "prepared_bonds": 588,
+        "dynamic_rank7_bonds": 182,
+        "setup_rank7_products": 0,
+        "matvecs": 8795,
+        "rank7_matvecs": 2338,
+        "dynamic_rank7_products": 2338
+      }
+    }
+  ],
+  "arm": "forced",
+  "recipe_use": {
+    "bonds_seen": 588,
+    "prepared_bonds": 588,
+    "dynamic_rank7_bonds": 182,
+    "setup_rank7_products": 0,
+    "matvecs": 8795,
+    "rank7_matvecs": 2338,
+    "dynamic_rank7_products": 2338
+  },
+  "distinct_shape_layout_plans": 17
+}

@@ -1,0 +1,93 @@
+{
+  "model": "ising",
+  "length": 100,
+  "chi_cap": 64,
+  "sweeps": 5,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "all-up",
+  "site": 49,
+  "sweep_index_zero_based": 3,
+  "direction": "right",
+  "lanczos_iterations": 12,
+  "small_explicit_matrix_error": 0.0,
+  "einsum": "axb,xyip,yzjq,czd,bpqc->aijd",
+  "matvec_count": 12,
+  "vector_count": 8,
+  "tensor_shapes": {
+    "L": [
+      64,
+      3,
+      64
+    ],
+    "W0": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "W1": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "R": [
+      64,
+      3,
+      64
+    ]
+  },
+  "theta_shape": [
+    64,
+    2,
+    2,
+    64
+  ],
+  "relative_replay_errors": [
+    1.2767165330345755e-16,
+    1.5639051736805443e-16,
+    1.9163673071916859e-16,
+    1.6851377469419803e-16,
+    1.9489122954534374e-16,
+    1.7401400374809146e-16,
+    1.9424931921604332e-16,
+    1.7949693369546537e-16
+  ],
+  "local_ritz_value": -126.9618767392752,
+  "relative_ritz_residual": 3.316738947872882e-08,
+  "export": "TeNPy label-ordered dense arrays, stored in NumPy C layout",
+  "dtype": "float64",
+  "exported_strides_bytes": {
+    "L": [
+      1536,
+      512,
+      8
+    ],
+    "W0": [
+      96,
+      32,
+      16,
+      8
+    ],
+    "W1": [
+      96,
+      32,
+      16,
+      8
+    ],
+    "R": [
+      1536,
+      512,
+      8
+    ],
+    "theta": [
+      2048,
+      1024,
+      512,
+      8
+    ]
+  }
+}

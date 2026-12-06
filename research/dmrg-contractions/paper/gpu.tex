@@ -1,0 +1,48 @@
+\section{GPU bond replay}
+We replayed the captured FP64 tensors with CuPy GEMM, a one-level Strassen step
+written as seven CuPy GEMMs with materialized sums, and NVIDIA cuTensorNet.
+The CuPy search used 57 canonical trees plus two control orientations. A
+512 MiB array-storage guard left 54 classical orientations, 176 one-step alternatives
+for Ising and 108 for Heisenberg. cuTensorNet optimized its own path and autotuned
+it with a 512 MiB internal workspace allowance. It receives one extra
+device-to-device vector copy through its persistent input buffer.
+
+\begin{table}[ht]
+\centering
+\caption{GPU screen, FP64 milliseconds per vector. The first three timing columns
+include setup divided by the observed bond reuse. The last column shows warmed
+cuTensorNet application time with the path already built.}
+\begin{tabular}{llrrrr}\toprule
+Device & Trace & CuPy classical & CuPy rank seven & cuTensorNet & Warm cuTensorNet\\\midrule
+T4 & Ising & 0.282 & 1.125 & 18.156 & 0.302\\
+T4 & Heisenberg & 0.560 & 1.215 & 50.601 & 1.211\\
+L4 & Ising & 0.256 & 1.169 & 33.216 & 0.228\\
+L4 & Heisenberg & 0.346 & 1.226 & 66.012 & 0.390\\
+\bottomrule\end{tabular}
+\end{table}
+On the T4 the fastest classical schedules took 0.268 and 0.535\,ms per
+resident vector on the two traces after setup. Moving each input vector from
+host to device and returning its result raised those times to 0.472 and
+0.817\,ms, respectively. On the L4, warmed cuTensorNet was slightly faster
+than the warmed CuPy classical choice on Ising (0.228 versus 0.234\,ms).
+Each CuPy entry is the smallest amortized time in its class after five timing
+rounds per candidate. Candidates were timed sequentially. The CuPy columns omit
+the cost of searching across candidates. The cuTensorNet amortized column includes
+its own search and autotuning. Consequently these columns cannot establish a
+first-use library speedup. There was no independent rerun of the selected pair. Inputs and outputs are
+device resident for this comparison. The archive also includes vector
+round-trip and initial upload costs. Charging cuTensorNet for path search and
+autotuning at each bond is appropriate when these cannot be reused. Its warmed
+column gives a complementary measurement for repeated use of the same path.
+The device experiment covers a materialized implementation and one bond per
+workload. A fused GPU kernel, a solver resident on the GPU, larger bond dimensions,
+and block-sparse contractions could give different results.
+
+\section{Practical conclusion}
+For repeated solves on the tested CPU, the measurements support classical
+multiplication. TeNPy's existing dense combined operator was competitive with the
+trained classical contraction schedule. A speedup at one bond did not
+survive the matched full-solver comparison. A promising next target is the
+sequence of geometries that actually occur \emph{before} the requested energy
+is reached. On the tested Heisenberg initialization and accuracy target, no
+rank-seven call from the frozen recipe could affect that endpoint.

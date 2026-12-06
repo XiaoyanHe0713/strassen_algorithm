@@ -1,0 +1,86 @@
+{
+  "model": "heisenberg",
+  "length": 100,
+  "chi_cap": 64,
+  "sweeps": 5,
+  "seed": 1701,
+  "threads": 1,
+  "combine": false,
+  "symmetry": false,
+  "initial_state": "spin-1 Neel",
+  "tenpy": "1.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "python": "3.12.10",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.34.106.0",
+      "num_threads": 1
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.dev",
+      "num_threads": 1
+    }
+  ],
+  "trace_instrumented": true,
+  "method": "tenpy",
+  "seconds": 38.127663300023414,
+  "energy_expectation": -138.94008557007643,
+  "reference_energy": -138.940086166525,
+  "absolute_energy_error": 5.964485580989276e-07,
+  "seconds_to_absolute_energy_error": {
+    "0.1": 9.544370600022376,
+    "0.01": 9.544370600022376,
+    "0.001": 9.544370600022376,
+    "0.0001": 9.544370600022376
+  },
+  "explicit_small_matvec_error": 0.0,
+  "trajectory": [
+    {
+      "sweep": 1,
+      "local_energy": -138.5021974186752,
+      "energy_expectation": -138.50219741867517,
+      "seconds": 2.568209199991543,
+      "chi": 9,
+      "discarded_weight": 0.0
+    },
+    {
+      "sweep": 2,
+      "local_energy": -138.94006759761558,
+      "energy_expectation": -138.94006759761564,
+      "seconds": 9.544370600022376,
+      "chi": 64,
+      "discarded_weight": 2.994885263788086e-11
+    },
+    {
+      "sweep": 3,
+      "local_energy": -138.94008557215736,
+      "energy_expectation": -138.94008557215722,
+      "seconds": 21.42683950002538,
+      "chi": 64,
+      "discarded_weight": 1.2929635270698879e-09
+    },
+    {
+      "sweep": 4,
+      "local_energy": -138.94008557014834,
+      "energy_expectation": -138.9400855701484,
+      "seconds": 29.703364700020757,
+      "chi": 64,
+      "discarded_weight": 1.335732121450339e-09
+    },
+    {
+      "sweep": 5,
+      "local_energy": -138.94008557007666,
+      "energy_expectation": -138.9400855700766,
+      "seconds": 37.71257030003471,
+      "chi": 64,
+      "discarded_weight": 1.3359704421790717e-09
+    }
+  ]
+}

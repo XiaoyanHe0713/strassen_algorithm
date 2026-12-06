@@ -1,0 +1,142 @@
+\documentclass{article}
+\usepackage{fullpage,amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\title{Does Strassen change the fastest contraction in two-site DMRG?}
+\author{Computational mathematics research project\\
+A continuation of Xiaoyan He's study of Strassen multiplication}
+\date{December 2026}
+\newcommand{\joint}{\textsc{joint}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A two-site density matrix renormalization group (DMRG) update repeatedly applies a
+fixed effective Hamiltonian. Can Strassen multiplication shorten an update or change
+its best contraction tree? We searched all 57 connected trees for this five-tensor map.
+On two 100-site spin-chain traces, the CPU planner chose classical multiplication
+even when rank seven was available. Forcing one fast step saved about 2\% in one of
+four model/thread settings. A classical recipe fitted on Ising
+then reached a fixed Heisenberg energy target $1.27$ times as fast as TeNPy's
+charge-conserving combined operator. Against dense combined TeNPy the estimated
+speedup was $1.07$ with a 95\% interval of $[0.96,1.20]$. The forced recipe first used rank seven
+after that target. On the sweep containing those calls, the matched classical
+implementation was faster.
+\end{abstract}
+
+\section{The computation and its competitors}
+Fix a bond in a chain. The left and right environments are $L$ and $R$, the local
+matrix-product-operator tensors are $W^0,W^1$, and a Lanczos iteration supplies a vector
+$\Theta$. With physical labels $i,j,p,q$, virtual labels $a,b,c,d$, and operator labels
+$x,y,z$, the update is
+\[
+ Y_{aijd}=\sum_{b,c,p,q,x,y,z}
+ L_{axb}W^0_{xyip}W^1_{yzjq}R_{czd}\Theta_{bpqc}.
+\]
+The four fixed factors can be precontracted at each bond. At virtual dimension
+$\chi=128$ and physical dimension $3$, the FP64 vector occupies $1.125$ MiB and
+its explicit square operator would occupy $162$ GiB.
+
+Fused one-step Strassen tensor contraction predates this study \cite{huang}.
+Hypergraph searches for contraction trees \cite{gray} and profile-guided global
+layout selection \cite{miao} also precede it. In DMRG, TeNPy can combine each
+environment with the adjacent operator tensor before applying the effective Hamiltonian
+\cite{tenpy}. Our question is whether providing the rank-seven option affects the
+selected tree or the time required to reach a target energy on top of these choices.
+
+\section{Planning a bond and testing the result}
+In the incidence hypergraph each tensor is a vertex; each summed index joins the
+operands carrying it. For any nonempty subset $S$ of leaves, $\partial S$ contains
+its labels needed outside $S$, including final output labels. We combine disjoint
+subsets $A,B$ only when $\partial A\cap\partial B\ne\varnothing$. For a singleton
+$T(S)=1$; otherwise
+\[
+ T(S)=\sum_{\substack{A\mathbin{\dot\cup} B=S,\; A<B\\
+                       \partial A\cap\partial B\ne\varnothing}}T(A)T(B),
+\]
+where $A<B$ orders subset bit masks to count each split once. This gives 57 mathematical
+trees. For each tree, the implementation tries both matrix-product orientations, the
+contracted-index order inherited from either operand, and compatible constant-subtree
+caches. For reuse count $r$ the objective is
+$t_{\rm setup}+r\,t_{\rm apply}$ under a workspace cap. The CPU executor also checks
+whether it pays to prepack a fixed operand. Kernel calibration is selective, so the
+choice of fastest schedule is an empirical estimate.
+
+At a cap of 256 MiB, each trace admits 52 trees and 4,010 of 4,640 enumerated
+tree/layout/cache candidates before kernel and prepacking choices. The three CPU
+comparisons allow classical kernels alone, fast kernels on the classically selected
+tree, or fast kernels and a new tree. A separate diagnostic requires a fast operation
+on the varying trial-vector path. Classical GEMM uses the same process's OpenBLAS.
+The in-house classical and rank-seven kernels share an AVX2/FMA microkernel; the
+latter adds during packing and updates the destination quadrants directly.
+The CPU planner and full solver use our fused implementation for rank seven.
+The separate kernel comparison includes a streamed implementation that forms sums
+outside BLAS and the authors' TBLIS reference implementation.
+
+We record a central-bond update at $\chi=64$ from each of two real FP64 TeNPy solves,
+using 100 sites and open boundaries as in the DMRG benchmark \cite{dmrgbench}. For the
+critical spin-$1/2$ Ising chain the trace stores the first eight of twelve matvec calls.
+For the antiferromagnetic spin-$1$ Heisenberg chain it stores all six. When a bond
+requires twelve calls the replay cycles through the eight saved vectors. Independent
+evaluation contracts from right to left, reversing TeNPy's uncombined order, and constructs a principal
+submatrix of the effective Hamiltonian with exact dyadic arithmetic. The largest
+relative discrepancy across the fourteen saved vectors was $3.12\times10^{-16}$;
+the projected matrices had dimensions 36 and 81.
+
+\section{What the CPU measurements support}
+The host was an Intel Core Ultra 9 386H. With one thread, all three unconstrained
+comparisons chose to cache $W^0W^1$. With four threads they chose the two
+environment--operator intermediates. All four selected plans were classical.
+Thread count changed the selected tree on both traces.
+
+In two independent node screens our fused rank-seven kernel beat OpenBLAS
+in just one of 20 eligible node/thread groups in both runs. The streamed kernel
+was fastest at two one-thread Heisenberg nodes. In the published
+TBLIS-Strassen library \cite{huang}, the fused tensor kernel beat its own direct
+classical counterpart on five of 20 eligible groups in a separate screen.
+Its largest gain was $1.144$ on the one-thread Heisenberg combined left application.
+All TBLIS evaluations agreed with the reference to relative error below
+$2.0\times10^{-15}$. These tests preserve the authors' handling of tensor
+strides and complement the solver experiments with our own fused kernel.
+
+\begin{table}[ht]
+\centering
+\caption{Classical time divided by time with a forced rank-seven operation.
+Brackets give paired, within-session 95\% bootstrap intervals over 17 randomized
+rounds. Setup and the trace's observed reuse count are included.}
+\begin{tabular}{lrrr}\toprule
+Trace & Threads & Best predicted classical tree & Same tree and layout\\\midrule
+Ising & 1 & 0.918 [0.876, 0.956] & 0.934 [0.904, 0.964]\\
+Ising & 4 & 0.685 [0.640, 0.733] & 0.693 [0.632, 0.760]\\
+Heisenberg & 1 & 1.022 [1.003, 1.044] & 1.031 [1.007, 1.058]\\
+Heisenberg & 4 & 0.917 [0.882, 0.957] & 0.920 [0.874, 0.972]\\\bottomrule
+\end{tabular}
+\end{table}
+
+Calibration took $0.5$--$1.8$ seconds per trace/thread setting. In fresh processes, specialization of
+a frozen recipe plus its first matvec took 0.83--3.39\,ms across the four settings.
+Separate allocation tracing recorded 1.14--7.32 MiB of new Python/NumPy storage,
+excluding input arrays and BLAS-private storage.
+\input{experiments}
+\paragraph{Reproduction.}
+The \href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dmrg-contractions}{project directory}
+contains the traces, source hypergraph, code, reproduction commands and raw timings.
+Student and independent advisor roles were carried out with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{huang} J. Huang, D. A. Matthews and R. A. van de Geijn,
+\href{https://arxiv.org/abs/1704.03092}{Strassen's algorithm for tensor contraction},
+SIAM J. Sci. Comput. 40 (2018), C305--C326.
+\bibitem{gray} J. Gray and S. Kourtis,
+\href{https://doi.org/10.22331/q-2021-03-15-410}{Hyper-optimized tensor network contraction},
+Quantum 5 (2021), 410.
+\bibitem{miao} Y. Miao and S. Jarvis,
+\href{https://doi.org/10.1007/978-3-032-35248-4_1}{Constraint driven global data layout optimization for tensor expressions},
+Euro-Par (2026).
+\bibitem{tenpy} TeNPy developers, \href{https://tenpy.readthedocs.io/en/stable/reference/tenpy.algorithms.mps_common.TwoSiteH.html}{TwoSiteH},
+software documentation; experiments used TeNPy 1.1.1.
+\bibitem{dmrgbench} P. Sehlstedt, P. Bientinesi and L. Karlsson,
+\href{https://arxiv.org/abs/2607.28369}{Performance benchmarking: software for the density matrix renormalization group},
+preprint (2026).
+\end{thebibliography}
+\end{document}

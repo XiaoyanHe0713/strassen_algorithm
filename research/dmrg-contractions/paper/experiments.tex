@@ -1,0 +1,60 @@
+\section{Can an Ising recipe accelerate a Heisenberg solve?}
+We froze the one-thread Ising recipes and inserted them into TeNPy's two-site
+Lanczos operator. At each new Heisenberg bond the executor specializes the shapes and
+strides, prepares the fixed tensors, and applies the operator to each trial vector.
+The forced recipe switches an eligible product to rank seven when its three dimensions
+permit a split. Both custom classical arms use dense FP64 arithmetic. Separate TeNPy
+controls run the ordinary dense implementation and the implementation combining charge
+conservation with environment--operator contraction. All arms start from the same
+product state, run at one thread and cap the bond dimension at 32. Each of eight
+blocks runs all five arms in a fresh random order within one process. The two models
+were chosen in advance, but the Heisenberg single-bond timings were known when we
+chose to run the complete-solver comparison.
+
+\begin{table}[ht]
+\centering
+\caption{Spin-1 Heisenberg chain, 100 sites. Columns give median seconds across eight
+blocks. The last column is the geometric mean of the within-block ratios of TeNPy
+charge + combine time to the listed arm's time at the energy target.}
+\begin{tabular}{lrrr}\toprule
+Solver & To target & Three sweeps & Paired speedup to target\\\midrule
+TeNPy dense & 5.726 & 9.257 & ---\\
+TeNPy charge + combine & 4.843 & 7.407 & 1.000\\
+Frozen joint recipe, classical & 3.937 & 6.655 & 1.269 [1.172, 1.386]\\
+Forced tree, classical kernels & 3.898 & 6.433 & 1.254 [1.176, 1.339]\\
+Forced tree, rank seven if eligible & 3.876 & 6.704 & 1.251 [1.171, 1.337]\\\bottomrule
+\end{tabular}
+\end{table}
+
+All 40 runs reached absolute total-energy error $10^{-4}$ at the second sweep,
+and finished within $4.36\times10^{-5}$ of the same reference energy
+$-138.940086166525$. Timing includes engine construction, tensor conversion,
+per-bond preparation, applications, and the sweep energy checks. Offline Ising
+enumeration, calibration and joint selection cost another 3.36\,s, excluding trace
+generation. Thus the 1.269 speedup describes reuse of an existing recipe.
+Taken together, the classical execution choices improved time to energy on this
+host. These experiments do not isolate the part of that improvement due to caching
+alone.
+
+TeNPy can also combine the operator tensors with their environments while keeping
+the state dense. We paired this control directly with the frozen classical recipe
+in a separate eight-block follow-up (16 solves). Again every run reached the target
+at sweep two. Median times were 4.109\,s for dense combined TeNPy and 4.099\,s for
+the custom recipe. The paired speedup was 1.065 [0.956, 1.198] to target and
+1.097 [0.986, 1.234] over three sweeps. This comparison leaves their relative
+performance unresolved. The choice of TeNPy baseline materially changes the
+interpretation of the 1.269 figure.
+
+The threshold time has a subtle interpretation. A separate instrumented run found
+zero rank-seven calls in its first 6,386 applications. Changing bond dimensions
+made the substitution eligible in sweep three, where it was used on 182 bonds
+and 2,338 matvecs. Every timed forced run recorded the same full-solve count.
+For the complete three sweeps, classical time on the same tree divided by
+rank-seven time was 0.955 with a paired 95\% interval of [0.867, 1.054].
+This interval still admits a small benefit. In a post hoc comparison restricted
+to the third sweep, the corresponding ratio was 0.894 [0.811, 0.994].
+Thus on the sweep where the two kernels actually differed, rank seven took
+about 12\% longer. The intervals in this section resample
+the eight whole blocks, using 20,000 draws. They describe within-session variation.
+
+\input{gpu}
