@@ -1,13 +1,13 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=.92in,top=.84in,bottom=.88in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
-\definecolor{ink}{HTML}{172F42}
-\definecolor{teal}{HTML}{086A6C}
-\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
-  pdftitle={Limits of diagonal scaling in block Strassen multiplication},
-  pdfauthor={Research extension of Xiaoyan He's 2023 project}}
+\documentclass{article}
+\usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{1.5em}
-\raggedbottom
+\hypersetup{pdftitle={Limits of diagonal scaling in block Strassen multiplication},
+  pdfauthor={Research extension of Xiaoyan He's 2023 project}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -23,16 +23,15 @@
 \newcommand{\sbar}{\bar{\sigma}}
 \newcommand{\Est}{E^{*}}
 
+\title{Limits of diagonal scaling in block Strassen multiplication\\
+  {\large Cycle certificates for balanced $4\times4$ and $6\times6$ products}}
+\author{Original project instructor (2023): Prof. Ioana Dumitriu\\
+  Original project author: Xiaoyan He}
+\date{December 2026}
+
 \begin{document}
-\noindent{\sffamily\bfseries\small\color{teal} NUMERICAL LINEAR ALGEBRA \hfill DECEMBER 2026}\par
-\vspace{9pt}
-\noindent{\fontsize{27}{30}\selectfont\bfseries\color{ink}\raggedright
-Limits of diagonal scaling in\\block Strassen multiplication\par}
-\vspace{5pt}
-\noindent{\large Cycle certificates for balanced $4\times4$ and $6\times6$ products}\par
-\vspace{6pt}
-\noindent{\small A research extension of Xiaoyan He's \emph{Efficiency and Stability of Strassen Algorithm} (2023)}\par
-\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+
+\maketitle
 
 \begin{abstract}
 For dense scalar $2\times2$ multiplication, an input-dependent relabelling and diagonal scaling
@@ -864,9 +863,9 @@ enumeration and the $6\times6$ example are recorded in their verification paragr
 For the sparse classification, the review checked archived orbit counts and selected
 witnesses. The original exhaustive computation is described in Section~\ref{sec:zeros}.
 
-\small
 \begin{thebibliography}{99}
-\setlength{\itemsep}{2pt plus 1pt}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
 
 \bibitem{ballard} G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz and O. Schwartz,
 \href{https://arxiv.org/abs/1507.00687}{Improving the numerical stability of fast matrix multiplication},
