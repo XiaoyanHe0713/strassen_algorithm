@@ -1,5 +1,6 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 \usepackage{fullpage}
+\linespread{1.03}
 \usepackage{amsmath,amssymb,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
@@ -151,8 +152,13 @@ $429\binom72=9009$ with precisely two wide products at tolerance $10^{-4}$.
 The archived check counts all 54,912 precision-labelled trees and
 independently evaluates the center-out schedule. It also tests separately
 rounded multiply/add and two FMA accumulation orders for the $2\times2$
-chain. The lift proof uses exact dots and does not transfer those
-short-dot tests to an arbitrary long-dot kernel.
+chain. The reverse FMA order gives a best all-FP32 error of $0.00195311$
+at order two. The lift proof uses exact dots and does not transfer these
+short-dot results to an arbitrary long-dot kernel. The lower bound is also
+specific to direct products of the supplied factors. With the structure
+known, in the eigenbasis of $S$ the exact result is simply
+$\left[\begin{smallmatrix}e&r^4\\r^3&-er^7\end{smallmatrix}\right]$.
+An algorithm using these parameters can bypass the tree search.
 
 \input{heights}
 \begingroup\small

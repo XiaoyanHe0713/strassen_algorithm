@@ -90,9 +90,11 @@ def archived_comparison(path):
     assert len(labels)==429
     results=[]
     for family,h in (("clustered",[0,1,2,3,4,3,2,1,0]),
-                     ("alternating",[0,1,0,1,0,1,0,1,0])):
-        scores=[sum(4**v for v in exponents(tree,h)) for tree in labels]
-        chosen=[i for i,v in enumerate(scores) if v==min(scores)]
+                     ("alternating",[0,1,0,1,0,1,0,1,0]),
+                     ("unbalanced_subspace",[0,1,2,3,4,3,2,1,0])):
+        # Componentwise equality identifies the minimizers for every s>1.
+        target = [2*z for z in h[1:-1]]
+        chosen=[i for i,t in enumerate(labels) if exponents(t,h)==target]
         first=labels.index(json.loads(json.dumps(min_tree(h,0,8))))
         for n in (512,1024):
             rows=[r for r in data["trials"] if r["n"]==n and r["family"]==family]
@@ -111,10 +113,27 @@ def archived_comparison(path):
     return results
 
 
+def observed_widths(path):
+    data=json.loads(path.read_text())
+    out=[]
+    for row in data["trials"]:
+        family=row["spec"]["family"]
+        if family not in ("clustered","unbalanced_subspace"):
+            continue
+        keys=["center32"]+[f"core{b}" for b in range(1,7)]
+        errors=[median(row["methods"][key]["error"]) for key in keys]
+        gains=[a/b for a,b in zip(errors,errors[1:])]
+        out.append(dict(family=family,n=row["n"],seed=row["spec"]["seed"],
+                        gains=gains,odd_greater=all(gains[i]>gains[i+1] for i in (0,2,4))))
+    assert len(out)==12
+    return out
+
+
 if __name__=="__main__":
     bridges,number=structural_audit()
     assignments,weights=budget_audit()
     parent=Path(__file__).resolve().parent.parent
     print(json.dumps(dict(nonnegative_bridges=bridges,bridge_tree_pairs=number,
         precision_assignments=assignments,optimal_weights=weights,
-        t4=archived_comparison(parent/"results"/"trees-t4.json")),indent=2))
+        t4=archived_comparison(parent/"results"/"trees-t4.json"),
+        width_comparison=observed_widths(parent/"results"/"confirm-t4.json")),indent=2))

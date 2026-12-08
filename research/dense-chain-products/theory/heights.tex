@@ -110,11 +110,14 @@ it does not in general give a spectral coefficient of $u_{32}$.
 
 \section{Comparison with the archived GPU results}
 We tested a prediction of Theorem~\ref{th:split} against the previously
-archived T4 results. We selected the clustered and alternating families,
-the two canonical fixed-$s=4$ sign patterns above. Each family has three
-seeds at each matrix order. The theoretical weights use the generating
+archived T4 results. Three generator families have the required nonnegative
+path and aligned subspaces: clustered, alternating, and the clustered path
+with unequal subspace dimensions and seed-dependent $s$. In the last case
+the minimizers remain the same for every $s>1$ by simultaneous equality
+at every split. Each family has three seeds at each matrix order.
+The theoretical weights use the generating
 path, while the GPU evaluated the stored FP32 factors and a specific GEMM.
-We compared all 429 tree errors on each of the twelve inputs.
+We compared all 429 tree errors on each of the eighteen inputs.
 
 \begin{center}
 \begin{tabular}{lrrr}
@@ -124,20 +127,32 @@ Family & Model-minimizing trees & Cases with measured & Worst error ratio,\\
 \midrule
 Clustered & 8 & 6/6 & 1.000311\\
 Alternating & 5 & 6/6 & 1.000820\\
+Unequal subspaces & 8 & 6/6 & 1.030333\\
 \bottomrule
 \end{tabular}
 \end{center}
 The last column uses a single tie rule, taking the leftmost minimum at
 every split, with no measured errors available to it. The ratios are
-rounded upwards to six decimal places. On the clustered
+rounded upwards to six decimal places. Unequal subspace dimensions
+give the largest penalty for an arbitrary tie choice, about 3.03\%.
+On the fixed-$s$ clustered
 cases even the best measured tree had relative Frobenius error from
 $3.95\times10^{-3}$ to $3.99\times10^{-3}$; on the alternating cases
 the best was below $3.89\times10^{-6}$. These are retrospective measurements
-on twelve inputs. The theorem ranks worst-case spectral sensitivities for
+on eighteen inputs. The theorem ranks worst-case spectral sensitivities for
 the ideal family and does not guarantee the ordering of observed Frobenius
 errors on new data. In particular a signed height path can have positive
 and negative excursions, for which the common maximizing error direction
 in the proof need not exist.
+
+The same archive offers a direct check of the width prediction. For each
+of the twelve clustered and unequal-subspace inputs, let $e_b$ be the
+measured relative error of the fixed center-out policy with $b$ wide
+products. All twelve satisfy
+$e_{b-1}/e_b>e_b/e_{b+1}$ for each $b=1,3,5$. Thus the odd promotion
+in each pair produced the larger reduction on these inputs. The theorem
+predicts which promotions remove the largest remaining model weight.
+The measured ratios also include rounding at the precision boundary.
 
 Tsao~\cite{tsao} studied matrix-chain error complexity, including counts
 for the usual inner-product algorithm. Stummel~\cite{stummel} developed

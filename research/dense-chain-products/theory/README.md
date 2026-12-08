@@ -18,6 +18,6 @@ python check_heights.py
 
 - The rational checker enumerates every ordered tree and every FP32/FP64 assignment, including operand and output casts. Exactly 214 of the 9,009 assignments with two wide products reach the tolerance. The saved record also covers three alternative short-dot arithmetic rules. [Exact-arithmetic audit](obstruction.json)
 - The lift checker forms full matrices at orders 4, 8 and 16, verifying the Kronecker identity through products and casts. The proof establishes orders 512 and 1024 algebraically.
-- The height checker audits all nonnegative unit-step bridges through length eight and all 54,912 precision assignments for the eight-factor symmetric example. It also compares the two canonical height patterns with the previously archived T4 tree errors on 12 inputs. This last comparison uses the existing [tree data](../results/trees-t4.json). [Computed results](heights.json)
+- The height checker audits all nonnegative unit-step bridges through length eight and all 54,912 precision assignments for the eight-factor symmetric example. It also compares the model-minimizing trees with the archived T4 errors on all 18 inputs from the clustered, alternating and unequal-subspace families. This last comparison uses the existing [tree data](../results/trees-t4.json). [Computed results](heights.json)
 
 Compile the paper with `tectonic paper.tex` in this directory.

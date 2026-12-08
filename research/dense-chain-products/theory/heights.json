@@ -135,6 +135,238 @@
           "best_among_minimizers_over_oracle": 1.0
         }
       ]
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 512,
+      "minimizing_trees": 8,
+      "cases": [
+        {
+          "seed": 90713,
+          "best_measured": 0.005605423715333045,
+          "best_among_model_minimizers": 0.005605423715333045,
+          "median_among_model_minimizers": 0.005632340234140557,
+          "leftmost_minimizer_over_oracle": 1.0,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 128293,
+          "best_measured": 0.002073866165050282,
+          "best_among_model_minimizers": 0.002073866165050282,
+          "median_among_model_minimizers": 0.002105210527534601,
+          "leftmost_minimizer_over_oracle": 1.0303321497757485,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 166339,
+          "best_measured": 0.002634673957448927,
+          "best_among_model_minimizers": 0.002634673957448927,
+          "median_among_model_minimizers": 0.0026720191907565697,
+          "leftmost_minimizer_over_oracle": 1.028406683397819,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 1024,
+      "minimizing_trees": 8,
+      "cases": [
+        {
+          "seed": 166339,
+          "best_measured": 0.0026124179157795903,
+          "best_among_model_minimizers": 0.0026124179157795903,
+          "median_among_model_minimizers": 0.0026280385423380712,
+          "leftmost_minimizer_over_oracle": 1.0120094558071504,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 90713,
+          "best_measured": 0.00559193578462506,
+          "best_among_model_minimizers": 0.00559193578462506,
+          "median_among_model_minimizers": 0.005605259496876368,
+          "leftmost_minimizer_over_oracle": 1.0000022420692762,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 128293,
+          "best_measured": 0.0020497406103982853,
+          "best_among_model_minimizers": 0.0020497406103982853,
+          "median_among_model_minimizers": 0.0020641296997443706,
+          "leftmost_minimizer_over_oracle": 1.0140345615080613,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    }
+  ],
+  "width_comparison": [
+    {
+      "family": "clustered",
+      "n": 512,
+      "seed": 166339,
+      "gains": [
+        6.160818221567933,
+        2.5520375755602607,
+        6.288935628068805,
+        2.5093351320725907,
+        4.21811839214246,
+        1.9755704527950397
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "clustered",
+      "n": 512,
+      "seed": 128293,
+      "gains": [
+        6.197691117641116,
+        2.5673459101414373,
+        6.272354638360123,
+        2.4946997702716467,
+        4.236926063407652,
+        1.9796205025217968
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 512,
+      "seed": 128293,
+      "gains": [
+        8.013733831487706,
+        2.055638719211643,
+        7.881823061334625,
+        1.9911089573111211,
+        3.063274257562183,
+        1.9358025984120235
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "clustered",
+      "n": 512,
+      "seed": 90713,
+      "gains": [
+        6.2017764563639,
+        2.5392599587621465,
+        6.2381891962217075,
+        2.526870469546942,
+        4.2356948416398845,
+        1.960553871983173
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 512,
+      "seed": 166339,
+      "gains": [
+        8.47262149876883,
+        2.0779065798705294,
+        8.398006285662873,
+        1.989433163991876,
+        3.210221054739175,
+        1.9583501852236096
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 512,
+      "seed": 90713,
+      "gains": [
+        5.4032826244663115,
+        3.3906681122573388,
+        5.496304502604986,
+        3.3591709613573757,
+        4.370340762152215,
+        1.9685435240267704
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "clustered",
+      "n": 1024,
+      "seed": 90713,
+      "gains": [
+        8.716825654099868,
+        1.8161580151145402,
+        8.780178496480572,
+        1.801149670212924,
+        5.561099606164941,
+        1.4760802962359982
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "clustered",
+      "n": 1024,
+      "seed": 128293,
+      "gains": [
+        8.715847452652826,
+        1.8138751994052844,
+        8.756589858809635,
+        1.8057128580657067,
+        5.570338141843714,
+        1.472731254267727
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 1024,
+      "seed": 128293,
+      "gains": [
+        10.68287150684342,
+        1.5440569964153368,
+        10.453344658960269,
+        1.5218490933374043,
+        3.949041556863401,
+        1.470997866252716
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 1024,
+      "seed": 90713,
+      "gains": [
+        7.880500338565492,
+        2.3227856755997247,
+        8.0291980855353,
+        2.3088355082777996,
+        5.71672476185122,
+        1.473223357104374
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "clustered",
+      "n": 1024,
+      "seed": 166339,
+      "gains": [
+        8.723945894933504,
+        1.8116342674708201,
+        8.803488733847132,
+        1.7955140740408604,
+        5.597766677931964,
+        1.468711793502894
+      ],
+      "odd_greater": true
+    },
+    {
+      "family": "unbalanced_subspace",
+      "n": 1024,
+      "seed": 166339,
+      "gains": [
+        11.298468943959916,
+        1.5535377886817583,
+        11.133652371890165,
+        1.5216377217799346,
+        4.172791453245043,
+        1.4734578821974536
+      ],
+      "odd_greater": true
     }
   ]
 }
