@@ -1,0 +1,140 @@
+{
+  "nonnegative_bridges": 22,
+  "bridge_tree_pairs": 6227,
+  "precision_assignments": 54912,
+  "optimal_weights": [
+    65536,
+    4096,
+    4096,
+    256,
+    256,
+    16,
+    16
+  ],
+  "t4": [
+    {
+      "family": "clustered",
+      "n": 512,
+      "minimizing_trees": 8,
+      "cases": [
+        {
+          "seed": 128293,
+          "best_measured": 0.003986889116573772,
+          "best_among_model_minimizers": 0.003986889116573772,
+          "median_among_model_minimizers": 0.003988434828534986,
+          "leftmost_minimizer_over_oracle": 1.0000906807384424,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 166339,
+          "best_measured": 0.0039505394913607605,
+          "best_among_model_minimizers": 0.0039505394913607605,
+          "median_among_model_minimizers": 0.003951011603438717,
+          "leftmost_minimizer_over_oracle": 1.0000765092481865,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 90713,
+          "best_measured": 0.003961511615366108,
+          "best_among_model_minimizers": 0.003961511615366108,
+          "median_among_model_minimizers": 0.003961995279007383,
+          "leftmost_minimizer_over_oracle": 1.0003104545043784,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    },
+    {
+      "family": "clustered",
+      "n": 1024,
+      "minimizing_trees": 8,
+      "cases": [
+        {
+          "seed": 128293,
+          "best_measured": 0.003975202368617928,
+          "best_among_model_minimizers": 0.003975202368617928,
+          "median_among_model_minimizers": 0.003975366943736954,
+          "leftmost_minimizer_over_oracle": 1.0,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 166339,
+          "best_measured": 0.003978671413526831,
+          "best_among_model_minimizers": 0.003978671413526831,
+          "median_among_model_minimizers": 0.003978912410804673,
+          "leftmost_minimizer_over_oracle": 1.0000072522205081,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 90713,
+          "best_measured": 0.003978280167215238,
+          "best_among_model_minimizers": 0.003978280167215238,
+          "median_among_model_minimizers": 0.003978345192095063,
+          "leftmost_minimizer_over_oracle": 1.0000476659086392,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    },
+    {
+      "family": "alternating",
+      "n": 512,
+      "minimizing_trees": 5,
+      "cases": [
+        {
+          "seed": 166339,
+          "best_measured": 3.870292893895314e-06,
+          "best_among_model_minimizers": 3.870292893895314e-06,
+          "median_among_model_minimizers": 3.8723130231666695e-06,
+          "leftmost_minimizer_over_oracle": 1.0008191639533166,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 90713,
+          "best_measured": 3.879592841632077e-06,
+          "best_among_model_minimizers": 3.879592841632077e-06,
+          "median_among_model_minimizers": 3.879927469437744e-06,
+          "leftmost_minimizer_over_oracle": 1.0000862533310395,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 128293,
+          "best_measured": 3.865833976003957e-06,
+          "best_among_model_minimizers": 3.865833976003957e-06,
+          "median_among_model_minimizers": 3.86677576115553e-06,
+          "leftmost_minimizer_over_oracle": 1.000733686420848,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    },
+    {
+      "family": "alternating",
+      "n": 1024,
+      "minimizing_trees": 5,
+      "cases": [
+        {
+          "seed": 90713,
+          "best_measured": 3.876795352675074e-06,
+          "best_among_model_minimizers": 3.876795352675074e-06,
+          "median_among_model_minimizers": 3.877941820469525e-06,
+          "leftmost_minimizer_over_oracle": 1.0004041529309364,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 166339,
+          "best_measured": 3.885167617970352e-06,
+          "best_among_model_minimizers": 3.885167617970352e-06,
+          "median_among_model_minimizers": 3.88526524074126e-06,
+          "leftmost_minimizer_over_oracle": 1.0000251270422558,
+          "best_among_minimizers_over_oracle": 1.0
+        },
+        {
+          "seed": 128293,
+          "best_measured": 3.878972500884069e-06,
+          "best_among_model_minimizers": 3.878972500884069e-06,
+          "median_among_model_minimizers": 3.879729319214883e-06,
+          "leftmost_minimizer_over_oracle": 1.000198637463653,
+          "best_among_minimizers_over_oracle": 1.0
+        }
+      ]
+    }
+  ]
+}

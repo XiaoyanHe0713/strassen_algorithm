@@ -1,5 +1,7 @@
 # Where should double precision go in a dense matrix chain?
 
+The [theory companion](theory/) proves an exact precision-budget obstruction and derives an optimal tree for coherent stretches and reversals. [Read the proofs](theory/paper.pdf)
+
 Multiply eight explicit, GPU-resident FP32 matrices of order 512 or 1024 and return the full FP32 matrix at a requested relative Frobenius tolerance. The main algorithm tries a balanced FP32 product and checks it with thin FP64 matrix products. When necessary it promotes the center of the chain to FP64, keeping that intermediate across retries. The complete timings include verification, casts, synchronization and retries. [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
 At a target of 0.0001 on a Tesla T4, with a common bound on factor spectral norms supplied as input, progressive widening met the target in 270 of 270 calls on 54 confirmation inputs. At order 1024 it averaged 35.57 ms per chain, compared with 55.40 ms for the fastest fixed precision placement that met the target throughout. At 512 the corresponding times were 6.19 and 7.05 ms. Shifted cancellation favored fixed precision at both sizes. With a looser 1% target, fixed FP32 center-out was fastest on the smaller exploratory panel. [Confirmation measurements](results/confirm-t4.json) · [Family breakdown](results/confirm-detail.json)

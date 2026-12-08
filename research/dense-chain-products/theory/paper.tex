@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage{fullpage}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\rn}{\operatorname{RN}}
+\title{When Reordering Fails in a Dense Matrix Chain}
+\author{Xiaoyan He}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can reordering eight matrix factors substitute for performing selected
+multiplications in higher precision? We construct dense, nonsingular FP32
+factors of orders 512 and 1024 for which the best of all 429 parenthesizations has
+relative Frobenius error $3.91\times10^{-3}$, even when each dot product is
+rounded just once. One FP64 multiplication leaves that optimum unchanged.
+Two adjacent FP64 multiplications produce the componentwise correctly rounded
+answer, with relative error $8.88\times10^{-16}$.
+For a second family with aligned stretches and reversals, we solve the joint
+tree and precision-placement problem in a first-order model of local matrix
+errors. A tree can simultaneously minimize the amplification at every split.
+For four stretches followed by four reversals this gives a center-out rule
+and explains the previously tested widths 1, 3, 5 and 7. We compare the
+theoretical minimizers with the archived GPU tree errors.
+\end{abstract}
+
+\section{A precision budget that reordering cannot replace}
+Our preceding experiments~\cite{project} computed eight-factor products on a
+Tesla T4 and an NVIDIA L4. In the exhaustive T4 tree audit, there were eleven
+inputs at each order for which every tested FP32 tree missed a relative
+Frobenius tolerance of $10^{-4}$. A finite benchmark cannot say what
+another input or dot-product implementation will do. We first give an input
+for which the optimal error is known as a function of the precision budget.
+
+An ordered tree preserves the order of its leaves. At an internal node both
+operands are converted to its working precision, each dot product is formed
+exactly and each output entry is rounded to that precision (nearest, ties
+to even). The final matrix is stored in FP32. The FP32 and FP64 significands
+have 24 and 53 bits. This model removes summation error \emph{inside} a dot
+product while retaining the effect of storing a completed matrix. It is a
+specified arithmetic, distinct from a vendor's GEMM reduction schedule.
+
+Put $r=2^{-6}$, $e=2^{-26}$, and let
+\[
+ S=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad
+ A=\tfrac12\big((1+r)I+(1-r)S\big),\qquad B=Z+eS .
+\]
+The leaves are $A,A,A,B,A,A,A,A$. Define $P=A^3BA^4$ in exact arithmetic.
+All entries of the individual factors are nonzero and exactly representable
+in FP32. The spectral condition numbers of $A$ and $B$ are 64 and 1.
+Let $E_b$ be the minimum of $\norm{C-P}_F/\norm P_F$ over all orders and
+all choices of \emph{at most} $b$ FP64 internal products. Write
+$D_0=\sqrt{r^6+r^8+e^2(1+r^{14})}$.
+
+\begin{theorem}\label{th:concrete}
+For the two-dimensional chain,
+\[
+ E_0=E_1=\frac{e\sqrt{1+r^{14}}}{D_0},\qquad
+ E_b=\frac{e r^7}{D_0}\quad(2\le b\le7).
+\]
+The same equalities hold at orders 512 and 1024 for the dense factors
+constructed below. In particular the exact minimum number of FP64 products
+required for tolerance $10^{-4}$ is two at each order.
+\end{theorem}
+
+\paragraph{The component that disappears.}
+The map $X\mapsto SXS$ is an orthogonal involution in the Frobenius inner
+product. Call the $+1$ and $-1$ eigenspaces even and odd. They are mutually
+orthogonal. $A$ and $S$ are even, $Z$ is odd, and the exact product has the
+orthogonal decomposition
+\[
+ P=A^3ZA^4+eSA^7 .
+\]
+In the two eigenvectors of $S$, $A$ has eigenvalues $1,r$ and $Z$ exchanges
+the eigenvectors. Hence the squared norms of these two components are
+$r^6+r^8$ and $e^2(1+r^{14})$.
+
+Consider the first multiplication involving $B$. Its other operand is a
+contiguous power $A^\ell$, $1\le\ell\le4$. Its exact entries are
+$(1\pm r^\ell)/2$. Powers through three are computed exactly in either
+format. At power four the smaller entry is representable in FP32 and the
+larger entry rounds to $1/2$ by the even tie rule. Thus at an FP32
+node the sibling is the entrywise rounded even matrix $V$, with entries
+in $[63/128,65/128]$. In $BV$ or $VB$ each odd-part entry is a signed
+entry of $V$. Its correction has magnitude at most $65e/128<2^{-26}$,
+strictly less than half the smallest adjacent FP32 spacing in that range.
+Rounding erases the entire correction.
+
+An even matrix times an odd matrix, in either order, is odd. Entrywise
+rounding preserves oddness because it commutes with this signed permutation.
+If the first multiplication involving $B$ is the sole FP64 one, its sibling
+was already computed in FP32. The exact first product fits in FP64 (its
+entries are dyadic with denominator at most $2^{51}$ and magnitude below
+one). Narrowing it at the next node erases the same correction. Since $B$
+is an interior leaf, that first node cannot be the root. If the sole FP64
+node is elsewhere, it cannot recover the erased component. Every such
+output is therefore odd and its error is at least $\norm{eSA^7}_F$.
+
+\paragraph{Trees attaining both bounds.}
+Compute two copies of $U=A^3$ in FP32 and use the tree $(U(BU))A$.
+With FP32 throughout, $BU$ rounds to $ZU$. The next product equals
+$UZU=r^3 Z$ exactly and $r^3 ZA$ is also exactly representable.
+The resulting error is exactly the missing even component.
+
+Now compute $BU$ and $U(BU)$ in FP64. Their exact entries are representable:
+the first has denominator at most $2^{45}$; the second equals
+\[
+ r^3 Z+eSA^6
+   =r^3 Z+\tfrac e2 J+\tfrac{er^6}{2}(S-I),\qquad J=I+S .
+\]
+The largest entry magnitude in the second result is below $2^{-17}$,
+and every entry is a multiple of $2^{-63}$. Its FP32 cast drops the last
+term and gives exactly $r^3 Z+(e/2)J$. Multiplying by $A$ gives the
+representable output $C=r^3ZA+(e/2)J$, since $JA=J$. Consequently
+$C-P=(er^7/2)(I-S)$ and $\norm{C-P}_F=er^7$. Explicitly
+\[
+ C=2^{-27}\begin{pmatrix}261&253\\-251&-259\end{pmatrix}.
+\]
+Each residual entry has magnitude $2^{-69}$, below half the adjacent FP32
+spacing at each displayed entry. Therefore $C=\rn_{24}(P)$. Entrywise
+nearest rounding minimizes the squared Frobenius error among \emph{all}
+FP32 matrices, which proves the second optimality claim.
+
+\paragraph{Lifting the construction to the tested sizes.}
+Take $m=256$ or $512$, $d=\log_2 m$, and let $H_m$ be the symmetric
+Sylvester Hadamard matrix (start from $[1]$ and use the standard block
+recursion $[H,H;H,-H]$). Set $K=2^{-\lceil d/2\rceil}H_m$ and replace
+each leaf $X$ by $X\otimes K$. Each resulting factor is dense, has the
+same spectral condition number as $X$, and has exactly stored FP32 entries.
+Since $K^2$ is $I$ or $I/2$, every entry of $K^\ell$ is zero or a signed
+power of two. At any node spanning $\ell$ leaves, the computed product is
+$C_{\rm small}\otimes K^\ell$. This follows by induction from the exact
+Kronecker product identity and commutation of binary rounding with signed
+power-of-two scaling. The same argument applies at precision conversions.
+The small intermediate entries are dyadics with denominator at most
+$2^{75}$, from seven copies of $A$ and one of $B$; rounding to a coarser
+binary grid preserves this bound. The lifting scales span at most eight
+further binary places. There is no underflow or overflow. Multiplicativity
+of the Frobenius norm cancels $\norm{K^8}_F$ in every relative error.
+The factors are fully populated, but their Kronecker structure is essential.
+The exact output $P\otimes K^8$ has a scaled identity in each nonzero block.
+This completes the proof of Theorem~\ref{th:concrete}. \hfill$\square$
+
+\paragraph{Placement matters even with the right budget.}
+Exact rational enumeration counts 214 successful schedules among the
+$429\binom72=9009$ with precisely two wide products at tolerance $10^{-4}$.
+The archived check counts all 54,912 precision-labelled trees and
+independently evaluates the center-out schedule. It also tests separately
+rounded multiply/add and two FMA accumulation orders for the $2\times2$
+chain. The lift proof uses exact dots and does not transfer those
+short-dot tests to an arbitrary long-dot kernel.
+
+\input{heights}
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{project} X. He, \emph{Where should double precision go in a dense matrix chain?}
+Research report, 2026. \href{https://github.com/XiaoyanHe0713/strassen_algorithm/tree/a4e8c3489a9c457dbb1ae0c98af4dd1628bd6ae1/research/dense-chain-products}{Frozen experiments and data}.
+\bibitem{tsao} N.-K. Tsao, \emph{Error complexity analysis of algorithms for matrix
+multiplication and matrix chain product}, IEEE Trans. Comput. 30 (1981), 758--771.
+\href{https://doi.org/10.1109/TC.1981.1675694}{doi:10.1109/TC.1981.1675694}.
+\bibitem{stummel} F. Stummel, \emph{Perturbation theory for evaluation algorithms
+of arithmetic expressions}, Math. Comp. 37 (1981), 435--473.
+\href{https://doi.org/10.1090/S0025-5718-1981-0628707-8}{Article}.
+\bibitem{rewrite} E. Darulova, E. Horn and S. Sharma, \emph{Sound mixed-precision
+optimization with rewriting}, ICCPS (2018), 208--219.
+\href{https://arxiv.org/abs/1707.02118}{arXiv:1707.02118}.
+\bibitem{cartesian} J. Vuillemin, \emph{A unifying look at data structures},
+Commun. ACM 23 (1980), 229--239. \href{https://doi.org/10.1145/358841.358852}{Article}.
+\end{thebibliography}
+\endgroup
+\end{document}
